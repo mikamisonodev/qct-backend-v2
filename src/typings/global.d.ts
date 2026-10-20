@@ -1,17 +1,21 @@
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+
+import type { relations } from "@/db/relations.js";
+
 declare global {
-    namespace Express {
-        interface Request {}
-
-        interface User {}
+    namespace App {
+        interface Database extends NodePgDatabase<typeof relations> {}
     }
-
-    namespace App {}
 }
 
 declare namespace NodeJS {
     interface ProcessEnv {
         readonly NODE_ENV: "development" | "production" | "test";
         readonly PORT: string;
+
+        // Auth
+        readonly BETTER_AUTH_SECRET: string;
+        readonly BETTER_AUTH_URL: string;
 
         // App
         readonly CORS_ALLOWED_ORIGINS: string;

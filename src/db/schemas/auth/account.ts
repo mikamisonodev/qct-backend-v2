@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 import { user } from "./user.js";
 
@@ -6,7 +6,6 @@ export const account = pgTable(
     "account",
     {
         id: varchar("id", { length: 64 }).primaryKey(),
-        issuer: varchar("issuer", { length: 256 }).notNull(),
         accountId: varchar("account_id", { length: 256 }).notNull(),
         providerId: varchar("provider_id", { length: 256 }).notNull(),
         userId: varchar("user_id", { length: 64 })
@@ -24,8 +23,5 @@ export const account = pgTable(
             .$onUpdate(() => new Date())
             .notNull(),
     },
-    table => [
-        uniqueIndex("account_issuer_accountId_uidx").on(table.issuer, table.accountId),
-        index("account_userId_idx").on(table.userId),
-    ],
+    table => [index("account_userId_idx").on(table.userId)],
 );
