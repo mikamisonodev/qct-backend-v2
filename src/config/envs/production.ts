@@ -1,0 +1,11 @@
+export const config = {
+    database: {
+        url: `postgresql://${process.env.POSTGRES_USER}:${process.env.POSTGRES_PASSWORD}@${process.env.POSTGRES_HOST}:5432/${process.env.POSTGRES_DB}`,
+    },
+    rustfs: {
+        url: `http://${process.env.RUSTFS_HOST}:9000`,
+        accessKey: process.env.RUSTFS_ACCESS_KEY,
+        secretKey: process.env.RUSTFS_SECRET_KEY,
+        bucket: process.env.RUSTFS_BUCKET_NAME,
+    },
+};

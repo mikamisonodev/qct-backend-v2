@@ -6,10 +6,10 @@ export default defineConfig({
     strict: true,
     out: "./drizzle",
     dialect: "postgresql",
-    schema: "./src/db/schema.ts",
+    schema: "./src/db/schemas/index.ts",
     dbCredentials: {
-        database: process.env.POSTGRES_DB!,
-        host: process.env.POSTGRES_HOST!,
+        database: process.env.POSTGRES_DB,
+        host: process.env.POSTGRES_HOST,
         password: process.env.POSTGRES_PASSWORD,
         user: process.env.POSTGRES_USER,
         port: 5432,
