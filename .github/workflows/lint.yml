@@ -1,0 +1,37 @@
+name: Lint
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  lint-commit-msg:
+    runs-on: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: pnpm/setup@v2
+        with:
+          version: 11
+          runtime: node@24
+          cache: true
+      - name: Install deps
+        run: pnpm install
+      - name: Lint commit message
+        run: pnpm exec commitlint --last --verbose
+
+  lint-code:
+    runs-on: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: pnpm/setup@v2
+        with:
+          version: 11
+          runtime: node@24
+          cache: true
+      - name: Install deps
+        run: pnpm install
+      - name: Lint code
+        run: pnpm run lint
