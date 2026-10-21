@@ -19,7 +19,7 @@ import * as modules from "@/modules/index.js";
         }),
         CommonModule,
         AuthModule.forRootAsync({
-            useFactory: auth => ({ auth }),
+            useFactory: (auth: App.AuthProviderValue) => ({ auth }),
             inject: [AuthProviderKey],
             isGlobal: true,
         }),
