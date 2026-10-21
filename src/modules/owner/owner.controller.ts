@@ -16,7 +16,6 @@ import type { Response } from "express";
 
 import { AuthProviderKey } from "@/constants.js";
 import { CreatePoiDto, UpdatePoiDto } from "@/modules/poi/dto/index.js";
-import { PoiService } from "@/modules/poi/poi.service.js";
 
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
@@ -26,7 +25,6 @@ export class OwnerController {
     constructor(
         @Inject(AuthProviderKey) private readonly authProvider: App.AuthProviderValue,
         private readonly ownerService: OwnerService,
-        private readonly poiService: PoiService,
     ) {}
 
     @AllowAnonymous()
@@ -91,7 +89,7 @@ export class OwnerController {
     }
 
     @Patch("poi/:id")
-    @Roles(["admin", "poiOwner"])
+    @Roles(["poiOwner"])
     public async updatePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
@@ -103,7 +101,7 @@ export class OwnerController {
     }
 
     @Delete("poi/:id")
-    @Roles(["admin", "poiOwner"])
+    @Roles(["poiOwner"])
     public async deletePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,

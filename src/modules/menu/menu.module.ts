@@ -6,6 +6,5 @@ import { MenuService } from "./menu.service.js";
 @Module({
     controllers: [MenuController],
     providers: [MenuService],
-    exports: [MenuService],
 })
 export class MenuModule {}
