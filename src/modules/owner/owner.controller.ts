@@ -1,15 +1,17 @@
 import {
     Body,
     Controller,
+    Delete,
     ForbiddenException,
     Get,
     Inject,
     NotFoundException,
     Param,
+    Patch,
     Post,
     Res,
 } from "@nestjs/common";
-import { AllowAnonymous, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import type { Response } from "express";
 
 import { AuthProviderKey } from "@/constants.js";
@@ -30,12 +32,13 @@ export class OwnerController {
         @Res({ passthrough: true }) res: Response,
         @Body() body: RegistrationDto,
     ) {
-        const result = await this.authProvider.api.signUpEmail({
+        const result = await this.authProvider.api.createUser({
             returnHeaders: true,
             body: {
                 name: body.name,
                 email: body.email,
                 password: body.password,
+                role: "poiOwner",
             },
         });
 
@@ -53,6 +56,7 @@ export class OwnerController {
     }
 
     @Post("poi")
+    @Roles(["admin", "poiOwner"])
     public async createPoi(@Session() session: UserSession<App.AuthProviderValue>) {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
@@ -60,11 +64,13 @@ export class OwnerController {
     }
 
     @Get("poi")
+    @Roles(["admin", "poiOwner"])
     public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.ownerService.getPois(session.user.id);
     }
 
     @Get("poi/:id")
+    @Roles(["admin", "poiOwner"])
     public async getPoiById(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
@@ -76,5 +82,27 @@ export class OwnerController {
         }
 
         return poi;
+    }
+
+    @Patch("poi/:id")
+    @Roles(["admin", "poiOwner"])
+    public async updatePoi(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
+    }
+
+    @Delete("poi/:id")
+    @Roles(["admin", "poiOwner"])
+    public async deletePoi(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
     }
 }

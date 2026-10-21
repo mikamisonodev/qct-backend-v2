@@ -1,3 +1,4 @@
+import { UserSession } from "@thallesp/nestjs-better-auth";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import type { AuthProviderType } from "@/common/index.ts";
@@ -7,6 +8,12 @@ declare global {
     namespace App {
         interface Database extends NodePgDatabase<typeof relations> {}
         interface AuthProviderValue extends AuthProviderType {}
+    }
+
+    namespace Express {
+        interface Request {
+            session: UserSession<App.AuthProviderValue>;
+        }
     }
 
     namespace NodeJS {

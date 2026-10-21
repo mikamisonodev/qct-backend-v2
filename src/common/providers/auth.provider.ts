@@ -1,35 +1,23 @@
 import { Logger, type Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin } from "better-auth/plugins";
+import { admin as adminPlugin } from "better-auth/plugins";
 
 import { ConfigService } from "@/common/services/index.js";
 import { AuthProviderKey, DatabaseProviderKey } from "@/constants.js";
 import * as schema from "@/db/schemas/index.js";
-
-const seedAdmin = async (auth: AuthProviderType) => {
-    try {
-        await auth.api.createUser({
-            body: {
-                name: process.env.ADMIN_NAME,
-                email: process.env.ADMIN_EMAIL,
-                password: process.env.ADMIN_PASSWORD,
-                role: "admin",
-                data: { emailVerified: true },
-            },
-        });
-
-        Logger.log("Admin user seeded successfully");
-    } catch {
-        Logger.warn("Admin user already exists, skipping seeding");
-    }
-};
+import { ac, admin, poiOwner, user } from "@/utils/permissions.js";
 
 const useFactory = async (configService: ConfigService, db: App.Database) => {
     const auth = betterAuth({
         database: drizzleAdapter(db, { provider: "pg", schema }),
         trustedOrigins: configService.get("allowedOrigins"),
-        plugins: [admin()],
+        plugins: [
+            adminPlugin({
+                roles: { admin, user, poiOwner },
+                ac,
+            }),
+        ],
         basePath: "/auth",
         emailAndPassword: {
             enabled: true,
@@ -47,7 +35,21 @@ const useFactory = async (configService: ConfigService, db: App.Database) => {
         },
     });
 
-    await seedAdmin(auth);
+    try {
+        await auth.api.createUser({
+            body: {
+                data: { emailVerified: true, isPoiOwnerVerified: true },
+                name: process.env.ADMIN_NAME,
+                email: process.env.ADMIN_EMAIL,
+                password: process.env.ADMIN_PASSWORD,
+                role: "admin",
+            },
+        });
+
+        Logger.log("Admin user seeded successfully");
+    } catch {
+        Logger.warn("Admin user already exists, skipping seeding");
+    }
 
     return auth;
 };
