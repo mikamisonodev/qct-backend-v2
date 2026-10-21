@@ -17,6 +17,9 @@ declare global {
             // Auth
             readonly BETTER_AUTH_SECRET: string;
             readonly BETTER_AUTH_URL: string;
+            readonly ADMIN_EMAIL: string;
+            readonly ADMIN_PASSWORD: string;
+            readonly ADMIN_NAME: string;
 
             // App
             readonly CORS_ALLOWED_ORIGINS: string;

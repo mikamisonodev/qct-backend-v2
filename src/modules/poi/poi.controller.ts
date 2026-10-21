@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, NotFoundException, Param } from "@nestjs/common";
-import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
+import { AllowAnonymous, Roles } from "@thallesp/nestjs-better-auth";
 
 import { DatabaseProviderKey } from "@/constants.js";
 import { Language } from "@/db/schemas/index.js";
@@ -55,6 +55,7 @@ export class PoiController {
     }
 
     @Get()
+    @Roles(["admin"])
     public async getAll() {
         return this.db.query.poi.findMany({
             columns: {
