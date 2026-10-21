@@ -38,6 +38,12 @@ export class OwnerController {
             },
         });
 
+        await this.ownerService.createRegistration(result.response.user.id, {
+            businessName: body.businessName,
+            businessAddress: body.businessAddress,
+            businessPhone: body.businessPhone,
+        });
+
         for (const [key, value] of result.headers.entries()) {
             res.headers.append(key, value);
         }

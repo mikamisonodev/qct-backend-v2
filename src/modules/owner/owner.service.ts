@@ -1,6 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { DatabaseProviderKey } from "@/constants.js";
+import { ownerRegistration } from "@/db/schemas/index.js";
+
+type CreateOwnerRegistrationInput = {
+    businessName: string;
+    businessAddress: string;
+    businessPhone: string;
+};
 
 @Injectable()
 export class OwnerService {
@@ -53,6 +60,15 @@ export class OwnerService {
                     },
                 },
             },
+        });
+    }
+
+    public async createRegistration(userId: string, input: CreateOwnerRegistrationInput) {
+        await this.db.insert(ownerRegistration).values({
+            businessAddress: input.businessAddress,
+            businessName: input.businessName,
+            businessPhone: input.businessPhone,
+            userId,
         });
     }
 }
