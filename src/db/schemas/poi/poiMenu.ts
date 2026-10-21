@@ -1,0 +1,17 @@
+import { pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+
+import { user } from "@/db/schemas/auth/user.js";
+
+export const poiMenu = pgTable("poi_menu", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 128 }).notNull(),
+    image: varchar("image", { length: 128 }).notNull(),
+    ownerId: uuid("owner_id")
+        .notNull()
+        .references(() => user.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .notNull()
+        .$onUpdateFn(() => new Date()),
+});

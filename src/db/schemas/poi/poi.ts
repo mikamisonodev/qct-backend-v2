@@ -1,0 +1,34 @@
+import { boolean, geometry, index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+
+import { user } from "@/db/schemas/auth/index.js";
+import { Status } from "@/db/schemas/enum.js";
+
+import { poiMenu } from "./poiMenu.js";
+
+export const poi = pgTable(
+    "poi",
+    {
+        id: uuid("id").primaryKey().defaultRandom(),
+        ownerId: uuid("owner_id")
+            .references(() => user.id)
+            .notNull(),
+        name: varchar("name", { length: 128 }).notNull(),
+        menuId: varchar("menu_id", { length: 128 })
+            .notNull()
+            .references(() => poiMenu.id),
+        location: geometry("location", { type: "point", mode: "xy", srid: 4326 }).notNull(),
+        images: varchar("images", { length: 128 }).array().notNull().default([]),
+        audioStatus: Status("audio_status").default("processing").notNull(),
+        activationRequest: boolean("activation_request").default(false).notNull(),
+        isActive: boolean("is_active").default(false).notNull(),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at")
+            .defaultNow()
+            .notNull()
+            .$onUpdateFn(() => new Date()),
+    },
+    table => [
+        index("poi_location_idx").using("gist", table.location),
+        index("poi_owner_id_idx").on(table.ownerId),
+    ],
+);
