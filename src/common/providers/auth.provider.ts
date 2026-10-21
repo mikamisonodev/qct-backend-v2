@@ -1,23 +1,21 @@
+import { redisStorage } from "@better-auth/redis-storage";
 import { Logger, type Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin } from "better-auth/plugins";
+import { Redis } from "ioredis";
 
 import { ConfigService } from "@/common/services/index.js";
-import { AuthProviderKey, DatabaseProviderKey } from "@/constants.js";
+import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
 import * as schema from "@/db/schemas/index.js";
 import { ac, admin, poiOwner, user } from "@/utils/permissions.js";
 
-const useFactory = async (configService: ConfigService, db: App.Database) => {
+const useFactory = async (configService: ConfigService, db: App.Database, cache: Redis) => {
     const auth = betterAuth({
+        plugins: [adminPlugin({ ac, roles: { admin, user, poiOwner } })],
         database: drizzleAdapter(db, { provider: "pg", schema }),
+        secondaryStorage: redisStorage({ client: cache }),
         trustedOrigins: configService.get("allowedOrigins"),
-        plugins: [
-            adminPlugin({
-                roles: { admin, user, poiOwner },
-                ac,
-            }),
-        ],
         basePath: "/auth",
         emailAndPassword: {
             enabled: true,
@@ -55,7 +53,7 @@ const useFactory = async (configService: ConfigService, db: App.Database) => {
 };
 
 export const AuthProvider: Provider = {
-    inject: [ConfigService, DatabaseProviderKey],
+    inject: [ConfigService, DatabaseProviderKey, CacheProviderKey],
     provide: AuthProviderKey,
     useFactory,
 };

@@ -16,6 +16,7 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
             POSTGRES_DB: ${POSTGRES_DB}
             POSTGRES_HOST: database
+            REDIS_HOST: cache
             RUSTFS_HOST: assets-storage
             RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
             RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
@@ -51,6 +52,18 @@ services:
         networks:
             - web-app
 
+    cache:
+        image: redis:latest
+        command: ["redis-server", "--appendonly", "yes"]
+        container_name: cache
+        restart: unless-stopped
+        ports:
+            - "6379:6379"
+        networks:
+            - web-app
+        volumes:
+            - cache_data:/data
+
     assets-storage:
         image: rustfs/rustfs:latest
         container_name: assets-storage
@@ -81,6 +94,7 @@ services:
 
 volumes:
     db_data:
+    cache_data:
     rustfs_data:
     rustfs_logs:
 
