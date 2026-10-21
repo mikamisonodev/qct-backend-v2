@@ -1,8 +1,8 @@
 import { Module, ValidationPipe } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
+import { APP_FILTER, APP_PIPE } from "@nestjs/core";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
-import { LoggerErrorInterceptor, LoggerModule } from "nestjs-pino";
+import { LoggerModule } from "nestjs-pino";
 
 import { AppController } from "@/app.controller.js";
 import { CommonModule, ExceptionsFilter } from "@/common/index.js";
@@ -27,10 +27,6 @@ import * as modules from "@/modules/index.js";
     ],
     controllers: [AppController],
     providers: [
-        {
-            provide: APP_INTERCEPTOR,
-            useClass: LoggerErrorInterceptor,
-        },
         {
             provide: APP_FILTER,
             useClass: ExceptionsFilter,

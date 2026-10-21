@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { Logger } from "nestjs-pino";
+import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
 
 import middleware from "./app.middleware.js";
 import { AppModule } from "./app.module.js";
@@ -11,6 +11,7 @@ async function bootstrap() {
         bufferLogs: true,
     });
 
+    app.useGlobalInterceptors(new LoggerErrorInterceptor());
     app.useLogger(app.get(Logger));
 
     // Express Middleware
