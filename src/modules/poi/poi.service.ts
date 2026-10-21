@@ -11,9 +11,9 @@ type GetOptions = {
 export class PoiService {
     constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
 
-    public getAll(id: string, options: GetOptions = {}) {
+    public getAll(options: GetOptions = {}) {
         return this.db.query.poi.findFirst({
-            where: options.checkActive ? { id, isActive: true } : { id },
+            where: options.checkActive ? { isActive: true } : undefined,
             columns: {
                 id: true,
                 name: true,

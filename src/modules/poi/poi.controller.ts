@@ -17,7 +17,7 @@ export class PoiController {
     @Get()
     @AllowAnonymous()
     public async getAllActive() {
-        return this.poiService.getAll("all", { checkActive: true });
+        return this.poiService.getAll({ checkActive: true });
     }
 
     @AllowAnonymous()
