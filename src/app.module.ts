@@ -4,7 +4,7 @@ import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { openAPI } from "better-auth/plugins";
+import { admin } from "better-auth/plugins";
 import { LoggerErrorInterceptor, LoggerModule } from "nestjs-pino";
 
 import { AppController } from "@/app.controller.js";
@@ -29,7 +29,7 @@ import * as modules from "@/modules/index.js";
                 auth: betterAuth({
                     database: drizzleAdapter(db, { provider: "pg", schema }),
                     trustedOrigins: configService.get("allowedOrigins"),
-                    plugins: [openAPI({ nonce: "1234" })],
+                    plugins: [admin()],
                     emailAndPassword: {
                         enabled: true,
                         autoSignIn: true,

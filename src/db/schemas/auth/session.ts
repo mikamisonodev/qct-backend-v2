@@ -12,6 +12,9 @@ export const session = pgTable(
         updatedAt: timestamp("updated_at")
             .$onUpdate(() => new Date())
             .notNull(),
+        impersonatedBy: varchar("impersonated_by", { length: 64 }).references(() => user.id, {
+            onDelete: "set null",
+        }),
         ipAddress: varchar("ip_address", { length: 45 }),
         userAgent: text("user_agent"),
         userId: varchar("user_id", { length: 64 })
