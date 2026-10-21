@@ -9,6 +9,14 @@ export const relations = defineRelations(schemas, t => ({
         pois: t.many.poi({ from: t.user.id, to: t.poi.ownerId }),
         menus: t.many.poiMenu({ from: t.user.id, to: t.poiMenu.ownerId }),
         poiSubmissions: t.many.poiSubmission({ from: t.user.id, to: t.poiSubmission.ownerId }),
+        ownerNotifications: t.many.ownerNotification({
+            from: t.user.id,
+            to: t.ownerNotification.userId,
+        }),
+        ownerRegistrations: t.many.ownerRegistration({
+            from: t.user.id,
+            to: t.ownerRegistration.userId,
+        }),
         impersonatedSessions: t.many.session({ from: t.user.id, to: t.session.impersonatedBy }),
     },
     poi: {
@@ -34,6 +42,20 @@ export const relations = defineRelations(schemas, t => ({
         menu: t.one.poiMenu({ from: t.poiSubmission.menuId, to: t.poiMenu.id }),
         owner: t.one.user({ from: t.poiSubmission.ownerId, to: t.user.id }),
         poi: t.one.poi({ from: t.poiSubmission.poiId, to: t.poi.id }),
+        notifications: t.many.ownerNotification({
+            from: t.poiSubmission.id,
+            to: t.ownerNotification.submissionId,
+        }),
+    },
+    ownerNotification: {
+        owner: t.one.user({ from: t.ownerNotification.userId, to: t.user.id }),
+        submission: t.one.poiSubmission({
+            from: t.ownerNotification.submissionId,
+            to: t.poiSubmission.id,
+        }),
+    },
+    ownerRegistration: {
+        owner: t.one.user({ from: t.ownerRegistration.userId, to: t.user.id }),
     },
     session: {
         user: t.one.user({ from: t.session.userId, to: t.user.id }),

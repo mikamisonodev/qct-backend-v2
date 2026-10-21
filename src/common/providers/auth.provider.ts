@@ -34,6 +34,15 @@ const useFactory = async (configService: ConfigService, db: App.Database) => {
             enabled: true,
             autoSignIn: true,
         },
+        user: {
+            additionalFields: {
+                isPoiOwnerVerified: {
+                    type: "boolean",
+                    default: false,
+                    input: false,
+                },
+            },
+        },
     });
 
     await seedAdmin(auth);

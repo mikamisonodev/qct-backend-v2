@@ -1,6 +1,6 @@
 import { pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import { user } from "@/db/schemas/auth/user.js";
+import { user } from "@/db/schemas/auth/index.js";
 
 export const poiMenu = pgTable("poi_menu", {
     id: uuid("id").primaryKey().defaultRandom(),

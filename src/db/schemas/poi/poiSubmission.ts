@@ -1,6 +1,6 @@
 import { geometry, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import { user } from "@/db/schemas/auth/user.js";
+import { user } from "@/db/schemas/auth/index.js";
 import { SubmissionStatus } from "@/db/schemas/enum.js";
 
 import { poi } from "./poi.js";
