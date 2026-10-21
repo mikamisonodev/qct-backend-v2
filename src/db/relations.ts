@@ -16,9 +16,19 @@ export const relations = defineRelations(schemas, t => ({
         menu: t.one.poiMenu({ from: t.poi.menuId, to: t.poiMenu.id }),
         owner: t.one.user({ from: t.poi.ownerId, to: t.user.id }),
     },
+    poiLocalization: {
+        poi: t.one.poi({ from: t.poiLocalization.poiId, to: t.poi.id }),
+    },
     poiMenu: {
         pois: t.many.poi({ from: t.poiMenu.id, to: t.poi.menuId }),
         owner: t.one.user({ from: t.poiMenu.ownerId, to: t.user.id }),
+        localizations: t.many.poiMenuLocalization({
+            from: t.poiMenu.id,
+            to: t.poiMenuLocalization.menuId,
+        }),
+    },
+    poiMenuLocalization: {
+        poiMenu: t.one.poiMenu({ from: t.poiMenuLocalization.menuId, to: t.poiMenu.id }),
     },
     poiSubmission: {
         menu: t.one.poiMenu({ from: t.poiSubmission.menuId, to: t.poiMenu.id }),
