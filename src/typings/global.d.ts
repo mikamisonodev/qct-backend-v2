@@ -1,10 +1,12 @@
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
+import type { AuthProviderType } from "@/common/index.ts";
 import type { relations } from "@/db/relations.js";
 
 declare global {
     namespace App {
         interface Database extends NodePgDatabase<typeof relations> {}
+        interface AuthProviderValue extends AuthProviderType {}
     }
 
     namespace NodeJS {
