@@ -20,7 +20,7 @@ export const poiSubmission = pgTable("poi_submission", {
     ownerId: varchar("owner_id", { length: 64 })
         .notNull()
         .references(() => user.id),
-    menuId: varchar("menu_id", { length: 128 })
+    menuId: uuid("menu_id")
         .notNull()
         .references(() => poiMenu.id),
     status: SubmissionStatus("status").default("pending").notNull(),

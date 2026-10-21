@@ -13,7 +13,7 @@ export const poi = pgTable(
             .references(() => user.id)
             .notNull(),
         name: varchar("name", { length: 128 }).notNull(),
-        menuId: varchar("menu_id", { length: 128 })
+        menuId: uuid("menu_id")
             .notNull()
             .references(() => poiMenu.id),
         location: geometry("location", { type: "point", mode: "xy", srid: 4326 }).notNull(),

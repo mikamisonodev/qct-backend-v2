@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "acbfcd55-9c2b-4231-b028-bcd773e6ae99",
+  "id": "7a793569-d868-408a-b3ab-303e3ffe97c5",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -574,7 +574,7 @@
       "table": "poi"
     },
     {
-      "type": "varchar(128)",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -977,7 +977,7 @@
       "table": "poi_submission"
     },
     {
-      "type": "varchar(128)",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,

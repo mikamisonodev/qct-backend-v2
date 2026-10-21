@@ -51,7 +51,7 @@ CREATE TABLE "poi" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	"owner_id" varchar(64) NOT NULL,
 	"name" varchar(128) NOT NULL,
-	"menu_id" varchar(128) NOT NULL,
+	"menu_id" uuid NOT NULL,
 	"location" geometry(point,4326) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
 	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE "poi_submission" (
 	"address" varchar(256) NOT NULL,
 	"poi_id" uuid,
 	"owner_id" varchar(64) NOT NULL,
-	"menu_id" varchar(128) NOT NULL,
+	"menu_id" uuid NOT NULL,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,
 	"admin_note" varchar(2048),
 	"created_at" timestamp DEFAULT now() NOT NULL
