@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { DatabaseProviderKey } from "@/constants.js";
-import { ownerRegistration } from "@/db/schemas/index.js";
+import { ownerRegistration, poiSubmission } from "@/db/schemas/index.js";
 
 type CreateOwnerRegistrationInput = {
     businessName: string;
@@ -70,5 +70,9 @@ export class OwnerService {
             businessPhone: input.businessPhone,
             userId,
         });
+    }
+
+    public async createPoiSubmission(data: typeof poiSubmission.$inferInsert) {
+        await this.db.insert(poiSubmission).values(data);
     }
 }

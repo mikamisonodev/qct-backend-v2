@@ -15,6 +15,8 @@ import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nest
 import type { Response } from "express";
 
 import { AuthProviderKey } from "@/constants.js";
+import { CreatePoiDto, UpdatePoiDto } from "@/modules/poi/dto/index.js";
+import { PoiService } from "@/modules/poi/poi.service.js";
 
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
@@ -24,6 +26,7 @@ export class OwnerController {
     constructor(
         @Inject(AuthProviderKey) private readonly authProvider: App.AuthProviderValue,
         private readonly ownerService: OwnerService,
+        private readonly poiService: PoiService,
     ) {}
 
     @AllowAnonymous()
@@ -57,7 +60,10 @@ export class OwnerController {
 
     @Post("poi")
     @Roles(["admin", "poiOwner"])
-    public async createPoi(@Session() session: UserSession<App.AuthProviderValue>) {
+    public async createPoi(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Body() body: CreatePoiDto,
+    ) {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
@@ -89,6 +95,7 @@ export class OwnerController {
     public async updatePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
+        @Body() body: UpdatePoiDto,
     ) {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");

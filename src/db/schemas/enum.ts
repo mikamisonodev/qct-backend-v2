@@ -3,3 +3,4 @@ import { pgEnum } from "drizzle-orm/pg-core";
 export const Status = pgEnum("status", ["processing", "completed", "failed"]);
 export const Language = pgEnum("language", ["vi", "en", "ja", "ko", "zh"]);
 export const SubmissionStatus = pgEnum("submission_status", ["pending", "approved", "rejected"]);
+export const Action = pgEnum("action", ["create", "update", "delete"]);

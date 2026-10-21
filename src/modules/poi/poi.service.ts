@@ -1,6 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { and, eq } from "drizzle-orm";
 
 import { DatabaseProviderKey } from "@/constants.js";
+import { poi } from "@/db/schemas/index.js";
+
+import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 
 type GetOptions = {
     checkActive?: boolean;
@@ -70,6 +74,54 @@ export class PoiService {
                 updatedAt: options.detail,
             },
             with: withColumns,
+        });
+    }
+
+    public async create(ownerId: string, data: CreatePoiDto) {
+        const [result] = await this.db
+            .insert(poi)
+            .values({
+                name: data.name,
+                location: { x: data.location[0], y: data.location[1] },
+                menuId: data.menuId,
+                ownerId,
+            })
+            .returning({
+                id: poi.id,
+                name: poi.name,
+                location: poi.location,
+            });
+
+        return result;
+    }
+
+    public async update(id: string, data: UpdatePoiDto, ownerId?: string) {
+        const whereCondition = ownerId
+            ? and(eq(poi.id, id), eq(poi.ownerId, ownerId))
+            : eq(poi.id, id);
+
+        return this.db
+            .update(poi)
+            .set({
+                name: data.name,
+                location: data.location ? { x: data.location[0], y: data.location[1] } : undefined,
+                menuId: data.menuId,
+            })
+            .where(whereCondition)
+            .returning({
+                id: poi.id,
+                name: poi.name,
+                location: poi.location,
+            });
+    }
+
+    public async delete(id: string, ownerId?: string) {
+        const whereCondition = ownerId
+            ? and(eq(poi.id, id), eq(poi.ownerId, ownerId))
+            : eq(poi.id, id);
+
+        return this.db.delete(poi).where(whereCondition).returning({
+            id: poi.id,
         });
     }
 }
