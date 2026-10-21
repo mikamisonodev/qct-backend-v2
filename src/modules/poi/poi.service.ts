@@ -12,7 +12,7 @@ export class PoiService {
     constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
 
     public getAll(options: GetOptions = {}) {
-        return this.db.query.poi.findFirst({
+        return this.db.query.poi.findMany({
             where: options.checkActive ? { isActive: true } : undefined,
             columns: {
                 id: true,

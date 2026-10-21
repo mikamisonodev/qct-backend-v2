@@ -1,4 +1,12 @@
-import { Controller, Get, Inject, NotFoundException, Param, Query } from "@nestjs/common";
+import {
+    Controller,
+    Get,
+    Inject,
+    NotFoundException,
+    Param,
+    ParseFloatPipe,
+    Query,
+} from "@nestjs/common";
 import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -23,9 +31,9 @@ export class PoiController {
     @AllowAnonymous()
     @Get("nearby")
     public async getNearby(
-        @Query("lat") lat: number,
-        @Query("lng") lng: number,
-        @Query("radius") radius: number,
+        @Query("lat", ParseFloatPipe) lat: number,
+        @Query("lng", ParseFloatPipe) lng: number,
+        @Query("radius", ParseFloatPipe) radius: number,
     ) {
         const pois = await this.db
             .select({

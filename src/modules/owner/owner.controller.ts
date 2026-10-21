@@ -10,6 +10,7 @@ import {
     Res,
 } from "@nestjs/common";
 import { AllowAnonymous, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import type { Response } from "express";
 
 import { AuthProviderKey } from "@/constants.js";
 
@@ -45,7 +46,7 @@ export class OwnerController {
         });
 
         for (const [key, value] of result.headers.entries()) {
-            res.headers.append(key, value);
+            res.setHeader(key, value);
         }
 
         return result.response;
