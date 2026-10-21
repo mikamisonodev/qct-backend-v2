@@ -39,7 +39,6 @@ const useFactory = async (configService: ConfigService, db: App.Database) => {
             additionalFields: {
                 isPoiOwnerVerified: {
                     type: "boolean",
-                    fieldName: "is_poi_owner_verified",
                     defaultValue: false,
                     required: true,
                     input: false,
