@@ -1,19 +1,67 @@
-import { Controller, Get, NotFoundException, Param } from "@nestjs/common";
-import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import {
+    Body,
+    Controller,
+    ForbiddenException,
+    Get,
+    Inject,
+    NotFoundException,
+    Param,
+    Post,
+    Res,
+} from "@nestjs/common";
+import { AllowAnonymous, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
+import { AuthProviderKey } from "@/constants.js";
+
+import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
 
 @Controller("owner")
 export class OwnerController {
-    constructor(private readonly ownerService: OwnerService) {}
+    constructor(
+        @Inject(AuthProviderKey) private readonly authProvider: App.AuthProviderValue,
+        private readonly ownerService: OwnerService,
+    ) {}
+
+    @AllowAnonymous()
+    @Post("registation")
+    public async createOwnerRegistration(
+        @Res({ passthrough: true }) res: Response,
+        @Body() body: RegistrationDto,
+    ) {
+        const result = await this.authProvider.api.signUpEmail({
+            returnHeaders: true,
+            body: {
+                name: body.name,
+                email: body.email,
+                password: body.password,
+            },
+        });
+
+        for (const [key, value] of result.headers.entries()) {
+            res.headers.append(key, value);
+        }
+
+        return result.response;
+    }
+
+    @Post("poi")
+    public async createPoi(@Session() session: UserSession<App.AuthProviderValue>) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
+    }
 
     @Get("poi")
-    public async getPois(@Session() session: UserSession) {
+    public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.ownerService.getPois(session.user.id);
     }
 
     @Get("poi/:id")
-    public async getPoiById(@Param("id") id: string, @Session() session: UserSession) {
+    public async getPoiById(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
         const poi = await this.ownerService.getPoiById(session.user.id, id);
 
         if (!poi) {
