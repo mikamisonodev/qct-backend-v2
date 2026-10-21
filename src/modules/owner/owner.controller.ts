@@ -59,7 +59,7 @@ export class OwnerController {
     }
 
     @Post("poi")
-    @Roles(["admin", "poiOwner"])
+    @Roles(["poiOwner"])
     public async createPoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: CreatePoiDto,
@@ -70,13 +70,13 @@ export class OwnerController {
     }
 
     @Get("poi")
-    @Roles(["admin", "poiOwner"])
+    @Roles(["poiOwner"])
     public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.ownerService.getPois(session.user.id);
     }
 
     @Get("poi/:id")
-    @Roles(["admin", "poiOwner"])
+    @Roles(["poiOwner"])
     public async getPoiById(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,

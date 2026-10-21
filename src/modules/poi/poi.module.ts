@@ -6,5 +6,6 @@ import { PoiService } from "./poi.service.js";
 @Module({
     controllers: [PoiController],
     providers: [PoiService],
+    exports: [PoiService],
 })
 export class PoiModule {}
