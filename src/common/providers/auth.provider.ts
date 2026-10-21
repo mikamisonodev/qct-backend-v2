@@ -30,6 +30,7 @@ const useFactory = async (configService: ConfigService, db: App.Database) => {
         database: drizzleAdapter(db, { provider: "pg", schema }),
         trustedOrigins: configService.get("allowedOrigins"),
         plugins: [admin()],
+        basePath: "/auth",
         emailAndPassword: {
             enabled: true,
             autoSignIn: true,

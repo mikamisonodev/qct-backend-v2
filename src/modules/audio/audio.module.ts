@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 
+import { AudioController } from "./audio.controller.js";
+import { AudioService } from "./audio.service.js";
+
 @Module({
-    controllers: [],
-    providers: [],
+    controllers: [AudioController],
+    providers: [AudioService],
 })
 export class AudioModule {}
