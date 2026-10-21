@@ -17,7 +17,7 @@ export const poiSubmission = pgTable("poi_submission", {
 
     // Can be null if the submission is for a new POI
     poiId: uuid("poi_id").references(() => poi.id),
-    ownerId: uuid("owner_id")
+    ownerId: varchar("owner_id", { length: 64 })
         .notNull()
         .references(() => user.id),
     menuId: varchar("menu_id", { length: 128 })

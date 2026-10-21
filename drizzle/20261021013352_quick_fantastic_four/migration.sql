@@ -49,7 +49,7 @@ CREATE TABLE "verification" (
 --> statement-breakpoint
 CREATE TABLE "poi" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	"owner_id" uuid NOT NULL,
+	"owner_id" varchar(64) NOT NULL,
 	"name" varchar(128) NOT NULL,
 	"menu_id" varchar(128) NOT NULL,
 	"location" geometry(point,4326) NOT NULL,
@@ -74,7 +74,7 @@ CREATE TABLE "poi_menu" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	"name" varchar(128) NOT NULL,
 	"image" varchar(128) NOT NULL,
-	"owner_id" uuid NOT NULL,
+	"owner_id" varchar(64) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
@@ -95,7 +95,7 @@ CREATE TABLE "poi_submission" (
 	"locations" geometry(point,4326) NOT NULL,
 	"address" varchar(256) NOT NULL,
 	"poi_id" uuid,
-	"owner_id" uuid NOT NULL,
+	"owner_id" varchar(64) NOT NULL,
 	"menu_id" varchar(128) NOT NULL,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,
 	"admin_note" varchar(2048),

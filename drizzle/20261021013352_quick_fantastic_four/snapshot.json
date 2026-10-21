@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "7a3c6fd0-d6ed-4b4a-a704-c1f9e6c955e3",
+  "id": "acbfcd55-9c2b-4231-b028-bcd773e6ae99",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -548,7 +548,7 @@
       "table": "poi"
     },
     {
-      "type": "uuid",
+      "type": "varchar(64)",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -782,7 +782,7 @@
       "table": "poi_menu"
     },
     {
-      "type": "uuid",
+      "type": "varchar(64)",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -964,7 +964,7 @@
       "table": "poi_submission"
     },
     {
-      "type": "uuid",
+      "type": "varchar(64)",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,

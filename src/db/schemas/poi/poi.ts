@@ -9,7 +9,7 @@ export const poi = pgTable(
     "poi",
     {
         id: uuid("id").primaryKey().defaultRandom(),
-        ownerId: uuid("owner_id")
+        ownerId: varchar("owner_id", { length: 64 })
             .references(() => user.id)
             .notNull(),
         name: varchar("name", { length: 128 }).notNull(),
