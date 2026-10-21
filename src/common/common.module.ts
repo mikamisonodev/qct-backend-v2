@@ -1,6 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 
-import { AuthProviderKey, DatabaseProviderKey } from "@/constants.js";
+import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
 
 import * as providers from "./providers/index.js";
 import * as services from "./services/index.js";
@@ -11,6 +11,12 @@ const providersValue = Object.values(providers);
 @Global()
 @Module({
     providers: [...servicesValue, ...providersValue],
-    exports: [...servicesValue, ...providersValue, AuthProviderKey, DatabaseProviderKey],
+    exports: [
+        ...servicesValue,
+        ...providersValue,
+        AuthProviderKey,
+        DatabaseProviderKey,
+        CacheProviderKey,
+    ],
 })
 export class CommonModule {}
