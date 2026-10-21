@@ -5,23 +5,19 @@ import { and, eq, sql } from "drizzle-orm";
 import { DatabaseProviderKey } from "@/constants.js";
 import { poi } from "@/db/schemas/index.js";
 
+import { PoiService } from "./poi.service.js";
+
 @Controller("poi")
 export class PoiController {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
+    constructor(
+        @Inject(DatabaseProviderKey) private readonly db: App.Database,
+        private readonly poiService: PoiService,
+    ) {}
 
     @Get()
     @AllowAnonymous()
     public async getAllActive() {
-        return this.db.query.poi.findMany({
-            where: { isActive: true },
-            columns: {
-                id: true,
-                name: true,
-                images: true,
-                locations: true,
-                createdAt: true,
-            },
-        });
+        return this.poiService.getAll("all", { checkActive: true });
     }
 
     @AllowAnonymous()
@@ -53,25 +49,7 @@ export class PoiController {
     @AllowAnonymous()
     @Get(":id")
     public async getById(@Param("id") id: string) {
-        const result = await this.db.query.poi.findFirst({
-            where: { id, isActive: true },
-            columns: {
-                id: true,
-                name: true,
-                images: true,
-                locations: true,
-                createdAt: true,
-            },
-            with: {
-                localizations: {
-                    columns: {
-                        language: true,
-                        audioPath: true,
-                        description: true,
-                    },
-                },
-            },
-        });
+        const result = await this.poiService.getById(id, { checkActive: true });
 
         if (!result) {
             throw new NotFoundException();
