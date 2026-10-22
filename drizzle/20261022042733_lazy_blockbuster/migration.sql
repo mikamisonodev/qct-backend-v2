@@ -1,5 +1,5 @@
 CREATE TYPE "action" AS ENUM('create', 'update', 'delete');--> statement-breakpoint
-CREATE TYPE "language" AS ENUM('vi', 'en', 'ja', 'ko', 'zh');--> statement-breakpoint
+CREATE TYPE "language" AS ENUM('vi', 'en', 'ja', 'ko', 'zh-CN');--> statement-breakpoint
 CREATE TYPE "status" AS ENUM('processing', 'completed', 'failed');--> statement-breakpoint
 CREATE TYPE "submission_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
 CREATE TABLE "account" (

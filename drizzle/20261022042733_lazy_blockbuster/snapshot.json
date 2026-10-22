@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "e1f8c593-7464-4b56-9ff2-65c69e5b4378",
+  "id": "e1bb2874-c22c-445d-873f-8e3fdfe087ac",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -22,7 +22,7 @@
         "en",
         "ja",
         "ko",
-        "zh"
+        "zh-CN"
       ],
       "name": "language",
       "entityType": "enums",
