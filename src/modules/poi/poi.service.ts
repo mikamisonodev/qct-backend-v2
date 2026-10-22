@@ -83,6 +83,7 @@ export class PoiService {
             .values({
                 name: data.name,
                 location: { x: data.location[0], y: data.location[1] },
+                description: data.description,
                 menuId: data.menuId,
                 ownerId,
             })
