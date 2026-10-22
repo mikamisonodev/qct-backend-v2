@@ -8,6 +8,6 @@ export const CacheProvider: Provider = {
     provide: CacheProviderKey,
     inject: [ConfigService],
     useFactory: (configService: ConfigService) => {
-        return new Redis(configService.get("redis.url"));
+        return new Redis(configService.get("redis.url"), { maxRetriesPerRequest: null });
     },
 };
