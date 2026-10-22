@@ -24,6 +24,8 @@ export class PoiService {
                 images: true,
                 location: true,
                 createdAt: true,
+                description: true,
+                audioPriority: options.detail,
                 activationRequest: options.detail,
                 audioStatus: options.detail,
                 isActive: options.detail,
@@ -68,6 +70,7 @@ export class PoiService {
                 images: true,
                 location: true,
                 createdAt: true,
+                description: true,
                 activationRequest: options.detail,
                 audioStatus: options.detail,
                 isActive: options.detail,
@@ -106,6 +109,8 @@ export class PoiService {
             .set({
                 name: data.name,
                 location: data.location ? { x: data.location[0], y: data.location[1] } : undefined,
+                audioPriority: data.audioPriority,
+                description: data.description,
                 menuId: data.menuId,
             })
             .where(whereCondition)

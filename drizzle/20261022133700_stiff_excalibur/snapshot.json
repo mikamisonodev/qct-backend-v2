@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "e1bb2874-c22c-445d-873f-8e3fdfe087ac",
+  "id": "b2baa8f0-700a-44da-a115-f67fadc85f01",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -955,6 +955,19 @@
       "generated": null,
       "identity": null,
       "name": "activation_request",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi"
+    },
+    {
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "audio_priority",
       "entityType": "columns",
       "schema": "public",
       "table": "poi"

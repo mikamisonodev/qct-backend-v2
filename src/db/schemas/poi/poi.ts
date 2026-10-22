@@ -1,4 +1,13 @@
-import { boolean, geometry, index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+    boolean,
+    geometry,
+    index,
+    pgTable,
+    smallint,
+    timestamp,
+    uuid,
+    varchar,
+} from "drizzle-orm/pg-core";
 
 import { user } from "@/db/schemas/auth/index.js";
 import { Status } from "@/db/schemas/enum.js";
@@ -21,6 +30,7 @@ export const poi = pgTable(
         images: varchar("images", { length: 128 }).array().notNull().default([]),
         audioStatus: Status("audio_status").default("processing").notNull(),
         activationRequest: boolean("activation_request").default(false).notNull(),
+        audioPriority: smallint("audio_priority").default(0).notNull(),
         isActive: boolean("is_active").default(false).notNull(),
         createdAt: timestamp("created_at").defaultNow().notNull(),
         updatedAt: timestamp("updated_at")

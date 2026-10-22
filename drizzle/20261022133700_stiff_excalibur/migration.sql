@@ -86,6 +86,7 @@ CREATE TABLE "poi" (
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
 	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
 	"activation_request" boolean DEFAULT false NOT NULL,
+	"audio_priority" smallint DEFAULT 0 NOT NULL,
 	"is_active" boolean DEFAULT false NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
