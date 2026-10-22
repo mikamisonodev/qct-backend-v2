@@ -18,5 +18,6 @@ import * as processors from "./processors/index.js";
     ],
     providers: [AudioService, ...Object.values(processors)],
     controllers: [AudioController],
+    exports: [AudioService],
 })
 export class AudioModule {}
