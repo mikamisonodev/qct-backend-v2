@@ -3,7 +3,7 @@ import { Logger, type Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin } from "better-auth/plugins";
-import { Redis } from "ioredis";
+import type { Redis } from "ioredis";
 
 import { ConfigService } from "@/common/services/index.js";
 import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
