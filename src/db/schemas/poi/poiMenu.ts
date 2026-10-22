@@ -6,6 +6,7 @@ export const poiMenu = pgTable("poi_menu", {
     id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 128 }).notNull(),
     image: varchar("image", { length: 128 }).notNull(),
+    address: varchar("address", { length: 256 }).notNull(),
     ownerId: varchar("owner_id", { length: 64 })
         .notNull()
         .references(() => user.id),

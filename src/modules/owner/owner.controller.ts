@@ -65,6 +65,15 @@ export class OwnerController {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
+
+        return this.ownerService.createPoiSubmission(session.user.id, "create", {
+            name: body.name,
+            description: body.description,
+            location: { x: body.location[0], y: body.location[1] },
+            action: "create",
+            ownerId: session.user.id,
+            menuId: body.menuId,
+        });
     }
 
     @Get("poi")
@@ -98,6 +107,14 @@ export class OwnerController {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
+
+        return this.ownerService.createPoiSubmission(session.user.id, "update", {
+            location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
+            name: body.name,
+            description: body.description,
+            action: "update",
+            poiId: id,
+        });
     }
 
     @Delete("poi/:id")
@@ -109,5 +126,10 @@ export class OwnerController {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
+
+        return this.ownerService.createPoiSubmission(session.user.id, "delete", {
+            action: "delete",
+            poiId: id,
+        });
     }
 }

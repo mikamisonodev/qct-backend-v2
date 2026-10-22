@@ -12,8 +12,7 @@ export const poiSubmission = pgTable("poi_submission", {
     name: varchar("name", { length: 128 }).notNull(),
     description: varchar("description", { length: 2048 }).notNull(),
     images: varchar("images", { length: 128 }).array().notNull().default([]),
-    locations: geometry("locations", { type: "point", mode: "xy", srid: 4326 }).notNull(),
-    address: varchar("address", { length: 256 }).notNull(),
+    location: geometry("location", { type: "point", mode: "xy", srid: 4326 }).notNull(),
     action: Action("action").notNull(),
 
     // Can be null if the submission is for a new POI

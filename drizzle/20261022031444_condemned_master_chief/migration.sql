@@ -1,3 +1,4 @@
+CREATE TYPE "action" AS ENUM('create', 'update', 'delete');--> statement-breakpoint
 CREATE TYPE "language" AS ENUM('vi', 'en', 'ja', 'ko', 'zh');--> statement-breakpoint
 CREATE TYPE "status" AS ENUM('processing', 'completed', 'failed');--> statement-breakpoint
 CREATE TYPE "submission_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
@@ -79,6 +80,7 @@ CREATE TABLE "poi" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	"owner_id" varchar(64) NOT NULL,
 	"name" varchar(128) NOT NULL,
+	"description" varchar(512) NOT NULL,
 	"menu_id" uuid NOT NULL,
 	"location" geometry(point,4326) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
@@ -102,6 +104,7 @@ CREATE TABLE "poi_menu" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	"name" varchar(128) NOT NULL,
 	"image" varchar(128) NOT NULL,
+	"address" varchar(256) NOT NULL,
 	"owner_id" varchar(64) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
@@ -120,8 +123,8 @@ CREATE TABLE "poi_submission" (
 	"name" varchar(128) NOT NULL,
 	"description" varchar(2048) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
-	"locations" geometry(point,4326) NOT NULL,
-	"address" varchar(256) NOT NULL,
+	"location" geometry(point,4326) NOT NULL,
+	"action" "action" NOT NULL,
 	"poi_id" uuid,
 	"owner_id" varchar(64) NOT NULL,
 	"menu_id" uuid NOT NULL,

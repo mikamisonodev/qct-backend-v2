@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 
 import { DatabaseProviderKey } from "@/constants.js";
 import { ownerRegistration, poiSubmission } from "@/db/schemas/index.js";
@@ -72,7 +72,54 @@ export class OwnerService {
         });
     }
 
-    public async createPoiSubmission(data: typeof poiSubmission.$inferInsert) {
-        await this.db.insert(poiSubmission).values(data);
+    public async createPoiSubmission<Action extends "create" | "update" | "delete">(
+        ownerId: string,
+        action: Action,
+        data: Action extends "create"
+            ? typeof poiSubmission.$inferInsert
+            : Partial<typeof poiSubmission.$inferInsert>,
+    ) {
+        if (data.action !== "create" && data.poiId) {
+            const currentPoi = await this.db.query.poi.findFirst({
+                where: { id: data.poiId, ownerId },
+                columns: {
+                    description: true,
+                    location: true,
+                    menuId: true,
+                    name: true,
+                },
+            });
+
+            if (!currentPoi) {
+                throw new NotFoundException();
+            }
+
+            const [result] = await this.db
+                .insert(poiSubmission)
+                .values({
+                    ownerId,
+                    action,
+                    ...currentPoi,
+                    ...data,
+                })
+                .returning({
+                    id: poiSubmission.id,
+                });
+
+            return result;
+        } else {
+            const [result] = await this.db
+                .insert(poiSubmission)
+                .values({
+                    ...(data as typeof poiSubmission.$inferInsert),
+                    ownerId,
+                    action,
+                })
+                .returning({
+                    id: poiSubmission.id,
+                });
+
+            return result;
+        }
     }
 }

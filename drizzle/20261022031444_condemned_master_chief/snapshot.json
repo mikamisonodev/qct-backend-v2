@@ -1,11 +1,21 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "313247fb-3840-430b-813f-3849f6c95a86",
+  "id": "e1f8c593-7464-4b56-9ff2-65c69e5b4378",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
+    {
+      "values": [
+        "create",
+        "update",
+        "delete"
+      ],
+      "name": "action",
+      "entityType": "enums",
+      "schema": "public"
+    },
     {
       "values": [
         "vi",
@@ -872,6 +882,19 @@
       "table": "poi"
     },
     {
+      "type": "varchar(512)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi"
+    },
+    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1080,6 +1103,19 @@
       "table": "poi_menu"
     },
     {
+      "type": "varchar(256)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "address",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_menu"
+    },
+    {
       "type": "varchar(64)",
       "typeSchema": null,
       "notNull": true,
@@ -1230,20 +1266,20 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "locations",
+      "name": "location",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_submission"
     },
     {
-      "type": "varchar(256)",
-      "typeSchema": null,
+      "type": "action",
+      "typeSchema": "public",
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "address",
+      "name": "action",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_submission"
