@@ -67,6 +67,27 @@ export class OwnerController {
         return result.response;
     }
 
+    @Get("poi")
+    @Roles(["poiOwner"])
+    public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
+        return this.poiService.getPoisFromOwner(session.user.id);
+    }
+
+    @Get("poi/:id")
+    @Roles(["poiOwner"])
+    public async getPoiById(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
+        const poi = await this.poiService.getPoiFromOwnerById(session.user.id, id);
+
+        if (!poi) {
+            throw new NotFoundException();
+        }
+
+        return poi;
+    }
+
     // TODO: Handle file uploads for images and menu images, and validate them properly
     @Post("poi")
     @Roles(["poiOwner"])
@@ -97,27 +118,6 @@ export class OwnerController {
             ownerId: session.user.id,
             menuId: body.menuId,
         });
-    }
-
-    @Get("poi")
-    @Roles(["poiOwner"])
-    public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
-        return this.poiService.getPoisFromOwner(session.user.id);
-    }
-
-    @Get("poi/:id")
-    @Roles(["poiOwner"])
-    public async getPoiById(
-        @Session() session: UserSession<App.AuthProviderValue>,
-        @Param("id") id: string,
-    ) {
-        const poi = await this.poiService.getPoiFromOwnerById(session.user.id, id);
-
-        if (!poi) {
-            throw new NotFoundException();
-        }
-
-        return poi;
     }
 
     // TODO: Handle file uploads for images and menu images, and validate them properly
