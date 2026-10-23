@@ -178,7 +178,6 @@ export class OwnerController {
         return menu;
     }
 
-    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Post("menu")
     @Roles(["poiOwner"])
     @UseInterceptors(FileInterceptor("image"))
@@ -200,20 +199,37 @@ export class OwnerController {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
 
-        return this.menuService.create(session.user.id, body);
+        return this.menuService.create(session.user.id, image, body);
     }
 
-    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Patch("menu/:id")
     @Roles(["poiOwner"])
     public async updateMenu(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
         @Body() body: UpdateMenuDto,
+        @UploadedFile(
+            new ParseFilePipeBuilder()
+                .addFileTypeValidator({ fileType: /^image\/(jpeg|png)$/ })
+                .addMaxSizeValidator({ maxSize: 10 * 1024 * 1024 })
+                .build({
+                    errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+                    fileIsRequired: false,
+                }),
+        )
+        image?: Express.Multer.File,
     ) {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
         }
+
+        const menu = await this.menuService.update(id, session.user.id, body, image);
+
+        if (!menu) {
+            throw new NotFoundException();
+        }
+
+        return menu;
     }
 
     @Delete("menu/:id")

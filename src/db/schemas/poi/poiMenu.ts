@@ -9,6 +9,7 @@ export const poiMenu = pgTable(
         name: varchar("name", { length: 128 }).notNull(),
         image: varchar("image", { length: 128 }).notNull(),
         address: varchar("address", { length: 256 }).notNull(),
+        description: varchar("description", { length: 512 }).notNull(),
         ownerId: varchar("owner_id", { length: 64 })
             .notNull()
             .references(() => user.id, { onDelete: "cascade" }),

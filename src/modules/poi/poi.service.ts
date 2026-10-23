@@ -147,18 +147,15 @@ export class PoiService {
             .returning({
                 id: poi.id,
                 name: poi.name,
+                description: poi.description,
                 location: poi.location,
             });
 
         return result;
     }
 
-    public async update(id: string, data: UpdatePoiDto, ownerId?: string) {
-        const whereCondition = ownerId
-            ? and(eq(poi.id, id), eq(poi.ownerId, ownerId))
-            : eq(poi.id, id);
-
-        return this.db
+    public async update(id: string, ownerId: string, data: UpdatePoiDto) {
+        const result = await this.db
             .update(poi)
             .set({
                 name: data.name,
@@ -167,21 +164,23 @@ export class PoiService {
                 description: data.description,
                 menuId: data.menuId,
             })
-            .where(whereCondition)
+            .where(and(eq(poi.id, id), eq(poi.ownerId, ownerId)))
             .returning({
                 id: poi.id,
                 name: poi.name,
+                description: poi.description,
                 location: poi.location,
             });
+
+        return result.at(0);
     }
 
-    public async delete(id: string, ownerId?: string) {
-        const whereCondition = ownerId
-            ? and(eq(poi.id, id), eq(poi.ownerId, ownerId))
-            : eq(poi.id, id);
+    public async delete(id: string, ownerId: string) {
+        const result = await this.db
+            .delete(poi)
+            .where(and(eq(poi.id, id), eq(poi.ownerId, ownerId)))
+            .returning({ id: poi.id });
 
-        return this.db.delete(poi).where(whereCondition).returning({
-            id: poi.id,
-        });
+        return result.at(0);
     }
 }

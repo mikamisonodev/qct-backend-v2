@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "b745b4cb-fedf-4fce-a9aa-5d5c1bb80c96",
+  "id": "4230f76a-67ae-4907-a910-2c327a5c307b",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1124,6 +1124,19 @@
       "generated": null,
       "identity": null,
       "name": "address",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_menu"
+    },
+    {
+      "type": "varchar(512)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_menu"

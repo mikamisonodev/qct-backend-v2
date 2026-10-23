@@ -106,6 +106,7 @@ CREATE TABLE "poi_menu" (
 	"name" varchar(128) NOT NULL,
 	"image" varchar(128) NOT NULL,
 	"address" varchar(256) NOT NULL,
+	"description" varchar(512) NOT NULL,
 	"owner_id" varchar(64) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL

@@ -1,8 +1,10 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Inject, Injectable } from "@nestjs/common";
 import type { Queue } from "bullmq";
+import crypto from "crypto";
 import { and, eq } from "drizzle-orm";
 
+import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { poiMenu } from "@/db/schemas/index.js";
 
@@ -13,6 +15,7 @@ export class MenuService {
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
         @InjectQueue("menu-translation") private readonly queue: Queue,
+        private readonly assetService: AssetsService,
     ) {}
 
     public async getAll() {
@@ -48,9 +51,67 @@ export class MenuService {
         });
     }
 
-    public async create(ownerId: string, data: CreateMenuDto) {}
+    public async create(ownerId: string, image: Express.Multer.File, data: CreateMenuDto) {
+        const imageHash = crypto.createHash("md5").update(image.buffer).digest("hex");
 
-    public async update(id: string, ownerId: string, data: UpdateMenuDto) {}
+        const [result] = await this.db
+            .insert(poiMenu)
+            .values({
+                name: data.name,
+                image: imageHash,
+                address: data.address,
+                description: data.description,
+                ownerId,
+            })
+            .returning({
+                id: poiMenu.id,
+                name: poiMenu.name,
+                image: poiMenu.image,
+                address: poiMenu.address,
+                description: poiMenu.description,
+            });
+
+        await this.assetService.upload(image.stream, image.mimetype, `menu/${imageHash}.png`);
+
+        return result;
+    }
+
+    public async update(
+        id: string,
+        ownerId: string,
+        data: UpdateMenuDto,
+        image?: Express.Multer.File,
+    ) {
+        const updateData: Partial<typeof poiMenu.$inferInsert> = data;
+
+        if (image) {
+            const imageHash = crypto.createHash("md5").update(image.buffer).digest("hex");
+            updateData.image = imageHash;
+        }
+
+        const result = await this.db
+            .update(poiMenu)
+            .set(updateData)
+            .where(and(eq(poiMenu.id, id), eq(poiMenu.ownerId, ownerId)))
+            .returning({
+                id: poiMenu.id,
+                name: poiMenu.name,
+                image: poiMenu.image,
+                address: poiMenu.address,
+                description: poiMenu.description,
+            });
+
+        if (!result.length) return;
+        if (image && updateData.image) {
+            await this.assetService.upload(
+                image.stream,
+                image.mimetype,
+                `menu/${updateData.image}.png`,
+            );
+        }
+
+        return result[0];
+    }
 
     public async delete(id: string, ownerId: string) {
         const result = await this.db
@@ -58,6 +119,6 @@ export class MenuService {
             .where(and(eq(poiMenu.id, id), eq(poiMenu.ownerId, ownerId)))
             .returning({ id: poiMenu.id });
 
-        return result[0];
+        return result.at(0);
     }
 }
