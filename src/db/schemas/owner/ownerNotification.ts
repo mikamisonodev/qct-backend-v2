@@ -9,10 +9,10 @@ export const ownerNotification = pgTable(
         id: uuid("id").primaryKey().defaultRandom(),
         userId: varchar("user_id", { length: 64 })
             .notNull()
-            .references(() => user.id),
+            .references(() => user.id, { onDelete: "cascade" }),
         submissionId: uuid("submission_id")
             .notNull()
-            .references(() => poiSubmission.id),
+            .references(() => poiSubmission.id, { onDelete: "cascade" }),
         message: varchar("message", { length: 2048 }).notNull(),
         adminNote: varchar("admin_note", { length: 2048 }),
         isRead: boolean("is_read").default(false).notNull(),

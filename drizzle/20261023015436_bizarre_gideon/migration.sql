@@ -81,7 +81,7 @@ CREATE TABLE "poi" (
 	"owner_id" varchar(64) NOT NULL,
 	"name" varchar(128) NOT NULL,
 	"description" varchar(512) NOT NULL,
-	"menu_id" uuid NOT NULL,
+	"menu_id" uuid,
 	"location" geometry(point,4326) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
 	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
@@ -128,7 +128,7 @@ CREATE TABLE "poi_submission" (
 	"action" "action" NOT NULL,
 	"poi_id" uuid,
 	"owner_id" varchar(64) NOT NULL,
-	"menu_id" uuid NOT NULL,
+	"menu_id" uuid,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,
 	"admin_note" varchar(2048),
 	"created_at" timestamp DEFAULT now() NOT NULL
@@ -139,19 +139,22 @@ CREATE INDEX "session_userId_idx" ON "session" ("user_id");--> statement-breakpo
 CREATE INDEX "verification_identifier_idx" ON "verification" ("identifier");--> statement-breakpoint
 CREATE INDEX "owner_notification_created_at_idx" ON "owner_notification" ("created_at");--> statement-breakpoint
 CREATE INDEX "owner_notification_user_id_idx" ON "owner_notification" ("user_id");--> statement-breakpoint
+CREATE INDEX "owner_registration_user_id_idx" ON "owner_registration" ("user_id");--> statement-breakpoint
 CREATE INDEX "poi_location_idx" ON "poi" USING gist ("location");--> statement-breakpoint
 CREATE INDEX "poi_owner_id_idx" ON "poi" ("owner_id");--> statement-breakpoint
+CREATE INDEX "poi_menu_owner_id_idx" ON "poi_menu" ("owner_id");--> statement-breakpoint
+CREATE INDEX "poi_submission_owner_id_idx" ON "poi_submission" ("owner_id");--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_impersonated_by_user_id_fkey" FOREIGN KEY ("impersonated_by") REFERENCES "user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
-ALTER TABLE "owner_notification" ADD CONSTRAINT "owner_notification_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id");--> statement-breakpoint
-ALTER TABLE "owner_notification" ADD CONSTRAINT "owner_notification_submission_id_poi_submission_id_fkey" FOREIGN KEY ("submission_id") REFERENCES "poi_submission"("id");--> statement-breakpoint
+ALTER TABLE "owner_notification" ADD CONSTRAINT "owner_notification_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "owner_notification" ADD CONSTRAINT "owner_notification_submission_id_poi_submission_id_fkey" FOREIGN KEY ("submission_id") REFERENCES "poi_submission"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "owner_registration" ADD CONSTRAINT "owner_registration_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id");--> statement-breakpoint
-ALTER TABLE "poi" ADD CONSTRAINT "poi_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id");--> statement-breakpoint
-ALTER TABLE "poi" ADD CONSTRAINT "poi_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id");--> statement-breakpoint
-ALTER TABLE "poi_localization" ADD CONSTRAINT "poi_localization_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id");--> statement-breakpoint
-ALTER TABLE "poi_menu" ADD CONSTRAINT "poi_menu_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id");--> statement-breakpoint
-ALTER TABLE "poi_menu_localization" ADD CONSTRAINT "poi_menu_localization_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id");--> statement-breakpoint
+ALTER TABLE "poi" ADD CONSTRAINT "poi_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "poi" ADD CONSTRAINT "poi_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE SET NULL;--> statement-breakpoint
+ALTER TABLE "poi_localization" ADD CONSTRAINT "poi_localization_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "poi_menu" ADD CONSTRAINT "poi_menu_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "poi_menu_localization" ADD CONSTRAINT "poi_menu_localization_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id");--> statement-breakpoint
-ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id");--> statement-breakpoint
-ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id");
+ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE SET NULL;

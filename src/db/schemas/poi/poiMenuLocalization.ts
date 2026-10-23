@@ -9,7 +9,7 @@ export const poiMenuLocalization = pgTable(
     {
         menuId: uuid("menu_id")
             .notNull()
-            .references(() => poiMenu.id),
+            .references(() => poiMenu.id, { onDelete: "cascade" }),
         language: Language("language").notNull(),
         description: varchar("description", { length: 2048 }).notNull(),
         updatedAt: timestamp("updated_at")

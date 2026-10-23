@@ -8,7 +8,7 @@ export const poiLocalization = pgTable(
     "poi_localization",
     {
         poiId: uuid("poi_id")
-            .references(() => poi.id)
+            .references(() => poi.id, { onDelete: "cascade" })
             .notNull(),
         language: Language("language").notNull(),
         description: varchar("description", { length: 2048 }).notNull(),

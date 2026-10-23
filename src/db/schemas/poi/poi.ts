@@ -19,13 +19,11 @@ export const poi = pgTable(
     {
         id: uuid("id").primaryKey().defaultRandom(),
         ownerId: varchar("owner_id", { length: 64 })
-            .references(() => user.id)
+            .references(() => user.id, { onDelete: "cascade" })
             .notNull(),
         name: varchar("name", { length: 128 }).notNull(),
         description: varchar("description", { length: 512 }).notNull(),
-        menuId: uuid("menu_id")
-            .notNull()
-            .references(() => poiMenu.id),
+        menuId: uuid("menu_id").references(() => poiMenu.id, { onDelete: "set null" }),
         location: geometry("location", { type: "point", mode: "xy", srid: 4326 }).notNull(),
         images: varchar("images", { length: 128 }).array().notNull().default([]),
         audioStatus: Status("audio_status").default("processing").notNull(),

@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "b2baa8f0-700a-44da-a115-f67fadc85f01",
+  "id": "b745b4cb-fedf-4fce-a9aa-5d5c1bb80c96",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -897,7 +897,7 @@
     {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1326,7 +1326,7 @@
     {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1484,6 +1484,27 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "owner_registration_user_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "owner_registration"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "location",
           "isExpression": false,
           "asc": true,
@@ -1521,6 +1542,48 @@
       "entityType": "indexes",
       "schema": "public",
       "table": "poi"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "owner_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "poi_menu_owner_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "poi_menu"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "owner_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "poi_submission_owner_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "poi_submission"
     },
     {
       "nameExplicit": false,
@@ -1584,7 +1647,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "owner_notification_user_id_user_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1601,7 +1664,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "owner_notification_submission_id_poi_submission_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1635,7 +1698,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "poi_owner_id_user_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1652,7 +1715,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "SET NULL",
       "name": "poi_menu_id_poi_menu_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1669,7 +1732,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "poi_localization_poi_id_poi_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1686,7 +1749,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "poi_menu_owner_id_user_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1703,7 +1766,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "poi_menu_localization_menu_id_poi_menu_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1737,7 +1800,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "poi_submission_owner_id_user_id_fkey",
       "entityType": "fks",
       "schema": "public",
@@ -1754,7 +1817,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "SET NULL",
       "name": "poi_submission_menu_id_poi_menu_id_fkey",
       "entityType": "fks",
       "schema": "public",
