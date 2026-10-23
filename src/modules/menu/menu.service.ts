@@ -73,6 +73,11 @@ export class MenuService {
 
         await this.assetService.upload(image.stream, image.mimetype, `menu/${imageHash}.png`);
 
+        await this.queue.add("menu-translation", {
+            description: data.description,
+            menuId: result.id,
+        });
+
         return result;
     }
 
@@ -103,11 +108,20 @@ export class MenuService {
 
         if (!result.length) return;
         if (image && updateData.image) {
+            await this.assetService.delete(`menu/${result[0].image}.png`);
+
             await this.assetService.upload(
                 image.stream,
                 image.mimetype,
                 `menu/${updateData.image}.png`,
             );
+        }
+
+        if (data.description) {
+            await this.queue.add("menu-translation", {
+                description: data.description,
+                menuId: id,
+            });
         }
 
         return result[0];
