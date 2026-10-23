@@ -1,13 +1,15 @@
+import { BullModule } from "@nestjs/bullmq";
 import { Module, ValidationPipe } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER, APP_PIPE } from "@nestjs/core";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
+import type { Redis } from "ioredis";
 import { LoggerModule } from "nestjs-pino";
 
 import { AppController } from "@/app.controller.js";
 import { CommonModule, ExceptionsFilter } from "@/common/index.js";
 import { configuration, loggerOptions } from "@/config/index.js";
-import { AuthProviderKey } from "@/constants.js";
+import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
 import * as modules from "@/modules/index.js";
 
 @Module({
@@ -18,6 +20,10 @@ import * as modules from "@/modules/index.js";
             isGlobal: true,
         }),
         CommonModule,
+        BullModule.forRootAsync({
+            useFactory: (connection: Redis) => ({ connection }),
+            inject: [CacheProviderKey],
+        }),
         AuthModule.forRootAsync({
             useFactory: (auth: App.AuthProviderValue) => ({ auth }),
             inject: [AuthProviderKey],

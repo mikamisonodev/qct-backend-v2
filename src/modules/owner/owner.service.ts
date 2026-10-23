@@ -13,60 +13,6 @@ type CreateOwnerRegistrationInput = {
 export class OwnerService {
     constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
 
-    public getPois(ownerId: string) {
-        return this.db.query.poi.findMany({
-            where: { ownerId },
-            columns: {
-                id: true,
-                name: true,
-                images: true,
-                description: true,
-                location: true,
-                createdAt: true,
-                audioPriority: true,
-                activationRequest: true,
-                audioStatus: true,
-                isActive: true,
-                updatedAt: true,
-            },
-        });
-    }
-
-    public getPoiById(ownerId: string, id: string) {
-        return this.db.query.poi.findFirst({
-            where: { id, ownerId },
-            columns: {
-                id: true,
-                name: true,
-                description: true,
-                images: true,
-                location: true,
-                createdAt: true,
-                audioPriority: true,
-                activationRequest: true,
-                audioStatus: true,
-                isActive: true,
-                updatedAt: true,
-            },
-            with: {
-                localizations: {
-                    columns: {
-                        audioPath: true,
-                        description: true,
-                        language: true,
-                    },
-                },
-                menu: {
-                    columns: {
-                        id: true,
-                        name: true,
-                        image: true,
-                    },
-                },
-            },
-        });
-    }
-
     public async createRegistration(userId: string, input: CreateOwnerRegistrationInput) {
         await this.db.insert(ownerRegistration).values({
             businessAddress: input.businessAddress,

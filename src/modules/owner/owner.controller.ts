@@ -4,18 +4,27 @@ import {
     Delete,
     ForbiddenException,
     Get,
+    HttpCode,
+    HttpStatus,
     Inject,
     NotFoundException,
     Param,
+    ParseFilePipeBuilder,
     Patch,
     Post,
     Res,
+    UploadedFile,
+    UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import type { Response } from "express";
 
 import { AuthProviderKey } from "@/constants.js";
+import { CreateMenuDto, UpdateMenuDto } from "@/modules/menu/dto/index.js";
+import { MenuService } from "@/modules/menu/menu.service.js";
 import { CreatePoiDto, UpdatePoiDto } from "@/modules/poi/dto/index.js";
+import { PoiService } from "@/modules/poi/poi.service.js";
 
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
@@ -25,6 +34,8 @@ export class OwnerController {
     constructor(
         @Inject(AuthProviderKey) private readonly authProvider: App.AuthProviderValue,
         private readonly ownerService: OwnerService,
+        private readonly menuService: MenuService,
+        private readonly poiService: PoiService,
     ) {}
 
     @AllowAnonymous()
@@ -56,11 +67,23 @@ export class OwnerController {
         return result.response;
     }
 
+    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Post("poi")
     @Roles(["poiOwner"])
+    @UseInterceptors(FileInterceptor("images"))
     public async createPoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: CreatePoiDto,
+        @UploadedFile(
+            new ParseFilePipeBuilder()
+                .addFileTypeValidator({ fileType: /^image\/(jpeg|png)$/ })
+                .addMaxSizeValidator({ maxSize: 10 * 1024 * 1024 })
+                .build({
+                    errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+                    fileIsRequired: false,
+                }),
+        )
+        images: Express.Multer.File[],
     ) {
         if (!session.user.isPoiOwnerVerified) {
             throw new ForbiddenException("User is not verified as a POI owner");
@@ -79,7 +102,7 @@ export class OwnerController {
     @Get("poi")
     @Roles(["poiOwner"])
     public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
-        return this.ownerService.getPois(session.user.id);
+        return this.poiService.getPoisFromOwner(session.user.id);
     }
 
     @Get("poi/:id")
@@ -88,7 +111,7 @@ export class OwnerController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
     ) {
-        const poi = await this.ownerService.getPoiById(session.user.id, id);
+        const poi = await this.poiService.getPoiFromOwnerById(session.user.id, id);
 
         if (!poi) {
             throw new NotFoundException();
@@ -97,6 +120,7 @@ export class OwnerController {
         return poi;
     }
 
+    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Patch("poi/:id")
     @Roles(["poiOwner"])
     public async updatePoi(
@@ -131,5 +155,84 @@ export class OwnerController {
             action: "delete",
             poiId: id,
         });
+    }
+
+    @Get("menu")
+    @Roles(["poiOwner"])
+    public async getMenus(@Session() session: UserSession<App.AuthProviderValue>) {
+        return this.menuService.getAllByOwner(session.user.id);
+    }
+
+    @Get("menu/:id")
+    @Roles(["poiOwner"])
+    public async getMenuById(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
+        const menu = await this.menuService.getByIdForOwner(id, session.user.id);
+
+        if (!menu) {
+            throw new NotFoundException();
+        }
+
+        return menu;
+    }
+
+    // TODO: Handle file uploads for images and menu images, and validate them properly
+    @Post("menu")
+    @Roles(["poiOwner"])
+    @UseInterceptors(FileInterceptor("image"))
+    public async createMenu(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Body() body: CreateMenuDto,
+        @UploadedFile(
+            new ParseFilePipeBuilder()
+                .addFileTypeValidator({ fileType: /^image\/(jpeg|png)$/ })
+                .addMaxSizeValidator({ maxSize: 10 * 1024 * 1024 })
+                .build({
+                    errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+                    fileIsRequired: true,
+                }),
+        )
+        image: Express.Multer.File,
+    ) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
+
+        return this.menuService.create(session.user.id, body);
+    }
+
+    // TODO: Handle file uploads for images and menu images, and validate them properly
+    @Patch("menu/:id")
+    @Roles(["poiOwner"])
+    public async updateMenu(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+        @Body() body: UpdateMenuDto,
+    ) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
+    }
+
+    @Delete("menu/:id")
+    @Roles(["poiOwner"])
+    @HttpCode(HttpStatus.NO_CONTENT)
+    public async deleteMenu(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") id: string,
+    ) {
+        if (!session.user.isPoiOwnerVerified) {
+            throw new ForbiddenException("User is not verified as a POI owner");
+        }
+
+        const menu = await this.menuService.delete(id, session.user.id);
+
+        if (!menu) {
+            throw new NotFoundException();
+        }
+
+        return;
     }
 }

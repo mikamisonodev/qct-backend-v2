@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString } from "class-validator";
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 
 export class CreatePoiDto {
     @IsNotEmpty()
@@ -17,7 +17,8 @@ export class CreatePoiDto {
     @IsNumber({}, { each: true })
     location: [number, number];
 
+    @IsOptional()
     @IsNotEmpty()
     @IsString()
-    menuId: string;
+    menuId?: string;
 }
