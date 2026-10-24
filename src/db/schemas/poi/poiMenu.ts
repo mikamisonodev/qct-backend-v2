@@ -1,6 +1,7 @@
 import { index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { user } from "@/db/schemas/auth/index.js";
+import { Status } from "@/db/schemas/enum.js";
 
 export const poiMenu = pgTable(
     "poi_menu",
@@ -10,6 +11,7 @@ export const poiMenu = pgTable(
         image: varchar("image", { length: 128 }).notNull(),
         address: varchar("address", { length: 256 }).notNull(),
         description: varchar("description", { length: 512 }).notNull(),
+        translateStatus: Status("translate_status").notNull().default("processing"),
         ownerId: varchar("owner_id", { length: 64 })
             .notNull()
             .references(() => user.id, { onDelete: "cascade" }),

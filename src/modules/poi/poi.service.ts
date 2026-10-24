@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
+import { EventEmitter } from "events";
+import { fromEvent, merge } from "rxjs";
 
 import { DatabaseProviderKey } from "@/constants.js";
 import { poi } from "@/db/schemas/index.js";
@@ -12,8 +14,10 @@ type GetOptions = {
 };
 
 @Injectable()
-export class PoiService {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
+export class PoiService extends EventEmitter {
+    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {
+        super({ captureRejections: true });
+    }
 
     public getAll(options: GetOptions = {}) {
         return this.db.query.poi.findMany({
@@ -182,5 +186,13 @@ export class PoiService {
             .returning({ id: poi.id });
 
         return result.at(0);
+    }
+
+    public getPoiTranslationTaskStream(ownerId: string) {
+        const $progress = fromEvent(this, `task:${ownerId}:progress`);
+        const $completed = fromEvent(this, `task:${ownerId}:completed`);
+        const $failed = fromEvent(this, `task:${ownerId}:failed`);
+
+        return merge($progress, $completed, $failed);
     }
 }

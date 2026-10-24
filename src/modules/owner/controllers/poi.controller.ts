@@ -10,6 +10,7 @@ import {
     ParseFilePipeBuilder,
     Patch,
     Post,
+    Sse,
     UploadedFiles,
     UseInterceptors,
 } from "@nestjs/common";
@@ -116,5 +117,11 @@ export class OwnerPoiController {
             action: "delete",
             poiId: id,
         });
+    }
+
+    @Roles(["poiOwner"])
+    @Sse("poi/translation-task")
+    public poiTranslationTaskStream(@Session() session: UserSession<App.AuthProviderValue>) {
+        return this.poiService.getPoiTranslationTaskStream(session.user.id);
     }
 }

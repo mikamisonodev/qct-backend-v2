@@ -11,6 +11,7 @@ import {
     ParseFilePipeBuilder,
     Patch,
     Post,
+    Sse,
     UploadedFile,
     UseInterceptors,
 } from "@nestjs/common";
@@ -117,5 +118,11 @@ export class OwnerMenuController {
         }
 
         return;
+    }
+
+    @Roles(["poiOwner"])
+    @Sse("menu/translation-task")
+    public menuTranslationTaskStream(@Session() session: UserSession<App.AuthProviderValue>) {
+        return this.menuService.getMenuTranslationTaskStream(session.user.id);
     }
 }

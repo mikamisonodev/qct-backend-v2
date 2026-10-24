@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "4230f76a-67ae-4907-a910-2c327a5c307b",
+  "id": "3d3d3e1b-4069-43aa-b232-b378e570faf9",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1137,6 +1137,19 @@
       "generated": null,
       "identity": null,
       "name": "description",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_menu"
+    },
+    {
+      "type": "status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'processing'",
+      "generated": null,
+      "identity": null,
+      "name": "translate_status",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_menu"

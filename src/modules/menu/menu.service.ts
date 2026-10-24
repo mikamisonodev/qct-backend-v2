@@ -3,6 +3,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Queue } from "bullmq";
 import crypto from "crypto";
 import { and, eq } from "drizzle-orm";
+import { EventEmitter } from "events";
+import { fromEvent, merge } from "rxjs";
 
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
@@ -11,12 +13,14 @@ import { poiMenu } from "@/db/schemas/index.js";
 import type { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 
 @Injectable()
-export class MenuService {
+export class MenuService extends EventEmitter {
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
         @InjectQueue("menu-translation") private readonly queue: Queue,
         private readonly assetService: AssetsService,
-    ) {}
+    ) {
+        super({ captureRejections: true });
+    }
 
     public async getAll() {
         return this.db.query.poiMenu.findMany({
@@ -134,5 +138,13 @@ export class MenuService {
             .returning({ id: poiMenu.id });
 
         return result.at(0);
+    }
+
+    public async getMenuTranslationTaskStream(ownerId: string) {
+        const $progress = fromEvent(this, `task:${ownerId}:progress`);
+        const $completed = fromEvent(this, `task:${ownerId}:completed`);
+        const $failed = fromEvent(this, `task:${ownerId}:failed`);
+
+        return merge($progress, $completed, $failed);
     }
 }
