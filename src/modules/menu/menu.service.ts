@@ -22,9 +22,11 @@ export class MenuService extends EventEmitter {
         super({ captureRejections: true });
     }
 
-    public async getAll() {
+    public async getAll(limit: number, offset: number) {
         return this.db.query.poiMenu.findMany({
             columns: { id: true, name: true, image: true, createdAt: true },
+            limit,
+            offset,
         });
     }
 
@@ -36,6 +38,20 @@ export class MenuService extends EventEmitter {
                 localizations: {
                     columns: { language: true, description: true },
                 },
+            },
+        });
+    }
+
+    public async getPoisByMenuId(menuId: string) {
+        return this.db.query.poi.findMany({
+            where: { menuId },
+            columns: {
+                id: true,
+                name: true,
+                images: true,
+                location: true,
+                createdAt: true,
+                description: true,
             },
         });
     }

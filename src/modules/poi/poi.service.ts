@@ -1,17 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { EventEmitter } from "events";
 import { fromEvent, merge } from "rxjs";
 
 import { DatabaseProviderKey } from "@/constants.js";
-import { poi } from "@/db/schemas/index.js";
+import { poi, poiMenu } from "@/db/schemas/index.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
-
-type GetOptions = {
-    checkActive?: boolean;
-    detail?: boolean;
-};
 
 @Injectable()
 export class PoiService extends EventEmitter {
@@ -19,9 +14,11 @@ export class PoiService extends EventEmitter {
         super({ captureRejections: true });
     }
 
-    public getAll(options: GetOptions = {}) {
+    public getAll(limit: number, offset: number) {
         return this.db.query.poi.findMany({
-            where: options.checkActive ? { isActive: true } : undefined,
+            where: { isActive: true },
+            limit,
+            offset,
             columns: {
                 id: true,
                 name: true,
@@ -29,45 +26,13 @@ export class PoiService extends EventEmitter {
                 location: true,
                 createdAt: true,
                 description: true,
-                audioPriority: options.detail,
-                activationRequest: options.detail,
-                audioStatus: options.detail,
-                isActive: options.detail,
-                updatedAt: options.detail,
             },
         });
     }
 
-    public getById(id: string, options: GetOptions = {}) {
-        const withColumns: Record<string, unknown> = {
-            localizations: {
-                columns: {
-                    audioPath: true,
-                    description: true,
-                    language: true,
-                },
-            },
-        };
-
-        if (options.detail) {
-            withColumns.owner = {
-                columns: {
-                    id: true,
-                    name: true,
-                    image: true,
-                },
-            };
-
-            withColumns.menu = {
-                columns: {
-                    name: true,
-                    id: true,
-                },
-            };
-        }
-
+    public getById(id: string) {
         return this.db.query.poi.findFirst({
-            where: options.checkActive ? { id, isActive: true } : { id },
+            where: { id, isActive: true },
             columns: {
                 id: true,
                 name: true,
@@ -75,18 +40,53 @@ export class PoiService extends EventEmitter {
                 location: true,
                 createdAt: true,
                 description: true,
-                activationRequest: options.detail,
-                audioStatus: options.detail,
-                isActive: options.detail,
-                updatedAt: options.detail,
             },
-            with: withColumns,
+            with: {
+                localizations: {
+                    columns: {
+                        audioPath: true,
+                        description: true,
+                        language: true,
+                    },
+                },
+            },
         });
     }
 
-    public getPoisFromOwner(ownerId: string) {
+    public async getNearby(lat: number, lng: number, radius: number) {
+        const result = await this.db
+            .select({
+                id: poi.id,
+                name: poi.name,
+                description: poi.description,
+                location: poi.location,
+                images: poi.images,
+                createdAt: poi.createdAt,
+                menu: {
+                    id: poiMenu.id,
+                    name: poiMenu.name,
+                    image: poiMenu.image,
+                    description: poiMenu.description,
+                    address: poiMenu.address,
+                },
+            })
+            .from(poi)
+            .where(
+                and(
+                    sql`ST_DWithin(${poi.location}, ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326), ${radius})`,
+                    eq(poi.isActive, true),
+                ),
+            )
+            .innerJoin(poiMenu, eq(poi.menuId, poiMenu.id));
+
+        return result;
+    }
+
+    public getPoisFromOwner(ownerId: string, limit: number, offset: number) {
         return this.db.query.poi.findMany({
             where: { ownerId },
+            limit,
+            offset,
             columns: {
                 id: true,
                 name: true,

@@ -1,6 +1,7 @@
 import {
     Body,
     Controller,
+    DefaultValuePipe,
     Delete,
     ForbiddenException,
     Get,
@@ -8,8 +9,10 @@ import {
     NotFoundException,
     Param,
     ParseFilePipeBuilder,
+    ParseIntPipe,
     Patch,
     Post,
+    Query,
     Sse,
     UploadedFiles,
     UseInterceptors,
@@ -31,8 +34,12 @@ export class OwnerPoiController {
 
     @Get("poi")
     @Roles(["poiOwner"])
-    public async getPois(@Session() session: UserSession<App.AuthProviderValue>) {
-        return this.poiService.getPoisFromOwner(session.user.id);
+    public async getPois(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
+        @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+    ) {
+        return this.poiService.getPoisFromOwner(session.user.id, limit, offset);
     }
 
     @Get("poi/:id")
