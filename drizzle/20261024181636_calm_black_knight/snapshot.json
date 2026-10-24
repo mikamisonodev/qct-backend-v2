@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "3d3d3e1b-4069-43aa-b232-b378e570faf9",
+  "id": "cc3f44d8-6db8-4d16-86bd-ce3e334519ae",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -934,6 +934,32 @@
       "table": "poi"
     },
     {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "listen_count",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "visit_count",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi"
+    },
+    {
       "type": "status",
       "typeSchema": "public",
       "notNull": true,
@@ -1033,6 +1059,32 @@
       "generated": null,
       "identity": null,
       "name": "language",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_localization"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "listen_count",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_localization"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "visit_count",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_localization"
@@ -1150,6 +1202,19 @@
       "generated": null,
       "identity": null,
       "name": "translate_status",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_menu"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "visit_count",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_menu"

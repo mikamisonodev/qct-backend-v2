@@ -84,6 +84,8 @@ CREATE TABLE "poi" (
 	"menu_id" uuid,
 	"location" geometry(point,4326) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
+	"listen_count" integer DEFAULT 0 NOT NULL,
+	"visit_count" integer DEFAULT 0 NOT NULL,
 	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
 	"activation_request" boolean DEFAULT false NOT NULL,
 	"audio_priority" smallint DEFAULT 0 NOT NULL,
@@ -95,6 +97,8 @@ CREATE TABLE "poi" (
 CREATE TABLE "poi_localization" (
 	"poi_id" uuid,
 	"language" "language",
+	"listen_count" integer DEFAULT 0 NOT NULL,
+	"visit_count" integer DEFAULT 0 NOT NULL,
 	"description" varchar(2048) NOT NULL,
 	"audio_url" varchar(128) NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
@@ -108,6 +112,7 @@ CREATE TABLE "poi_menu" (
 	"address" varchar(256) NOT NULL,
 	"description" varchar(512) NOT NULL,
 	"translate_status" "status" DEFAULT 'processing'::"status" NOT NULL,
+	"visit_count" integer DEFAULT 0 NOT NULL,
 	"owner_id" varchar(64) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
