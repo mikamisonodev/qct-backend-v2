@@ -6,6 +6,6 @@
     "quoteProps": "as-needed",
     "printWidth": 100,
     "singleQuote": false,
-    "endOfLine": "crlf",
+    "endOfLine": "lf",
     "arrowParens": "avoid"
 }

@@ -29,6 +29,11 @@ export class AdminController {
         return this.adminService.getPoiSubmissions(orderBy, limit, offset);
     }
 
+    @Get("/poi/submission/:id")
+    public async getPoiSubmission(@Param("id") id: string) {
+        return this.adminService.getPoiSubmission(id);
+    }
+
     @Patch("/poi/submissions/:id/approve")
     @HttpCode(HttpStatus.NO_CONTENT)
     public async approvePoiSubmission(@Param("id") id: string, @Body() body: SubmissionDto) {
@@ -42,12 +47,17 @@ export class AdminController {
     }
 
     @Get("owner/registation")
-    public async getOwnerRegistation(
+    public async getOwnerRegistations(
         @Query("orderBy", new DefaultValuePipe("desc")) orderBy: "asc" | "desc",
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
         @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
     ) {
-        return this.adminService.getOwnerRegistation(orderBy, limit, offset);
+        return this.adminService.getOwnerRegistations(orderBy, limit, offset);
+    }
+
+    @Get("owner/registation/:id")
+    public getOwnerRegistation(@Param("id") id: string) {
+        return this.adminService.getOwnerRegistation(id);
     }
 
     @Patch("owner/registation/:id/approve")
