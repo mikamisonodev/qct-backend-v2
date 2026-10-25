@@ -26,7 +26,7 @@ const useFactory = async (configService: ConfigService, db: App.Database, cache:
     try {
         await auth.api.createUser({
             body: {
-                data: { emailVerified: true, isPoiOwnerVerified: true },
+                data: { emailVerified: true },
                 name: process.env.ADMIN_NAME,
                 email: process.env.ADMIN_EMAIL,
                 password: process.env.ADMIN_PASSWORD,
