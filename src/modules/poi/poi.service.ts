@@ -5,12 +5,16 @@ import { fromEvent, merge } from "rxjs";
 
 import { DatabaseProviderKey } from "@/constants.js";
 import { poi, poiMenu } from "@/db/schemas/index.js";
+import { AudioService } from "@/modules/audio/audio.service.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 
 @Injectable()
 export class PoiService extends EventEmitter {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {
+    constructor(
+        @Inject(DatabaseProviderKey) private readonly db: App.Database,
+        private readonly audioService: AudioService,
+    ) {
         super({ captureRejections: true });
     }
 
@@ -155,6 +159,8 @@ export class PoiService extends EventEmitter {
                 location: poi.location,
             });
 
+        await this.audioService.processAudio(result.id, ownerId, data.description);
+
         return result;
     }
 
@@ -176,7 +182,15 @@ export class PoiService extends EventEmitter {
                 location: poi.location,
             });
 
-        return result.at(0);
+        if (!result.length) return;
+
+        const [poiUpdated] = result;
+
+        if (data.description) {
+            await this.audioService.processAudio(poiUpdated.id, ownerId, data.description);
+        }
+
+        return poiUpdated;
     }
 
     public async delete(id: string, ownerId: string) {

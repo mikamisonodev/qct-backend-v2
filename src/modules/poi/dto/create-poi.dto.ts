@@ -10,10 +10,6 @@ export class CreatePoiDto {
     description: string;
 
     @IsNotEmpty()
-    @IsString()
-    address: string;
-
-    @IsNotEmpty()
     @IsNumber({}, { each: true })
     location: [number, number];
 

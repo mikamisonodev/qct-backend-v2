@@ -4,7 +4,9 @@ import {
     DefaultValuePipe,
     Delete,
     Get,
+    HttpCode,
     HttpStatus,
+    Inject,
     NotFoundException,
     Param,
     ParseFilePipeBuilder,
@@ -19,14 +21,15 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
+import { DatabaseProviderKey } from "@/constants.js";
+import { OwnerService } from "@/modules/owner/owner.service.js";
 import { CreatePoiDto, UpdatePoiDto } from "@/modules/poi/dto/index.js";
 import { PoiService } from "@/modules/poi/poi.service.js";
-
-import { OwnerService } from "../owner.service.js";
 
 @Controller("owner")
 export class OwnerPoiController {
     constructor(
+        @Inject(DatabaseProviderKey) private readonly db: App.Database,
         private readonly ownerService: OwnerService,
         private readonly poiService: PoiService,
     ) {}
@@ -56,7 +59,6 @@ export class OwnerPoiController {
         return poi;
     }
 
-    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Post("poi")
     @Roles(["poiOwner"])
     @UseInterceptors(FileInterceptor("images"))
@@ -74,43 +76,72 @@ export class OwnerPoiController {
         )
         images: Express.Multer.File[],
     ) {
-        return this.ownerService.createPoiSubmission(session.user.id, "create", {
-            name: body.name,
-            description: body.description,
-            location: { x: body.location[0], y: body.location[1] },
-            action: "create",
-            ownerId: session.user.id,
-            menuId: body.menuId,
-        });
+        return this.poiService.create(session.user.id, body);
     }
 
-    // TODO: Handle file uploads for images and menu images, and validate them properly
     @Patch("poi/:id")
     @Roles(["poiOwner"])
+    @HttpCode(HttpStatus.NO_CONTENT)
     public async updatePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
         @Body() body: UpdatePoiDto,
+        @UploadedFiles(
+            new ParseFilePipeBuilder()
+                .addFileTypeValidator({ fileType: /^image\/(jpeg|png)$/ })
+                .addMaxSizeValidator({ maxSize: 10 * 1024 * 1024 })
+                .build({
+                    errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+                    fileIsRequired: false,
+                }),
+        )
+        images: Express.Multer.File[],
     ) {
-        return this.ownerService.createPoiSubmission(session.user.id, "update", {
-            location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
-            name: body.name,
-            description: body.description,
-            action: "update",
-            poiId: id,
+        const poi = await this.db.query.poi.findFirst({
+            where: { id, ownerId: session.user.id },
+            columns: {
+                isActive: true,
+            },
         });
+
+        if (!poi) throw new NotFoundException();
+
+        if (poi.isActive) {
+            await this.ownerService.createPoiSubmission(session.user.id, "update", id, {
+                addedImages: [],
+                removedImages: body.removedImages,
+                name: body.name,
+                description: body.description,
+                location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
+                audioPriority: body.audioPriority,
+                menuId: body.menuId,
+            });
+        } else {
+            await this.poiService.update(id, session.user.id, body);
+        }
     }
 
     @Delete("poi/:id")
     @Roles(["poiOwner"])
+    @HttpCode(HttpStatus.NO_CONTENT)
     public async deletePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
     ) {
-        return this.ownerService.createPoiSubmission(session.user.id, "delete", {
-            action: "delete",
-            poiId: id,
+        const poi = await this.db.query.poi.findFirst({
+            where: { id, ownerId: session.user.id },
+            columns: {
+                isActive: true,
+            },
         });
+
+        if (!poi) throw new NotFoundException();
+
+        if (poi.isActive) {
+            await this.ownerService.createPoiSubmission(session.user.id, "delete", id);
+        } else {
+            await this.poiService.delete(id, session.user.id);
+        }
     }
 
     @Roles(["poiOwner"])

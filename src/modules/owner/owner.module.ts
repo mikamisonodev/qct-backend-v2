@@ -11,5 +11,6 @@ import { OwnerService } from "./owner.service.js";
     imports: [MenuModule, PoiModule],
     controllers: [OwnerController, ...Object.values(controllers)],
     providers: [OwnerService],
+    exports: [OwnerService],
 })
 export class OwnerModule {}

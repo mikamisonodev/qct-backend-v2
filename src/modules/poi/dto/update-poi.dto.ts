@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { IsNumber, IsOptional, Min } from "class-validator";
+import { IsNumber, IsOptional, IsString, Min } from "class-validator";
 
 import { CreatePoiDto } from "./create-poi.dto.js";
 
@@ -8,4 +8,8 @@ export class UpdatePoiDto extends PartialType(CreatePoiDto) {
     @IsNumber()
     @Min(0)
     audioPriority?: number;
+
+    @IsOptional()
+    @IsString({ each: true })
+    removedImages?: string[];
 }

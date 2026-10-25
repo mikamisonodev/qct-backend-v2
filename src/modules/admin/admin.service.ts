@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { eq } from "drizzle-orm";
-import { EventEmitter } from "events";
 
+import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import {
     ownerNotification,
@@ -10,12 +10,15 @@ import {
     poiSubmission,
     user,
 } from "@/db/schemas/index.js";
+import { OwnerService } from "@/modules/owner/owner.service.js";
 
 @Injectable()
-export class AdminService extends EventEmitter {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {
-        super({ captureRejections: true });
-    }
+export class AdminService {
+    constructor(
+        @Inject(DatabaseProviderKey) private readonly db: App.Database,
+        private readonly ownerService: OwnerService,
+        private readonly assetsService: AssetsService,
+    ) {}
 
     public async getPoiSubmissions(orderBy: "asc" | "desc", limit: number, offset: number) {
         return this.db.query.poiSubmission.findMany({
@@ -102,20 +105,11 @@ export class AdminService extends EventEmitter {
         adminNote?: string,
     ) {
         const submission = await this.db.transaction(async tx => {
-            const result = await this.db
+            const result = await tx
                 .update(poiSubmission)
                 .set({ status })
                 .where(eq(poiSubmission.id, id))
-                .returning({
-                    id: poiSubmission.id,
-                    ownerId: poiSubmission.ownerId,
-                    action: poiSubmission.action,
-                    name: poiSubmission.name,
-                    description: poiSubmission.description,
-                    location: poiSubmission.location,
-                    images: poiSubmission.images,
-                    poiId: poiSubmission.poiId,
-                });
+                .returning();
 
             if (!result.length) {
                 throw new NotFoundException(`POI submission with ID ${id} not found`);
@@ -123,33 +117,51 @@ export class AdminService extends EventEmitter {
 
             const [sub] = result;
 
-            switch (sub.action) {
-                case "create": {
-                    await tx.insert(poi).values({
-                        description: sub.description,
-                        location: sub.location,
-                        ownerId: sub.ownerId,
-                        name: sub.name,
-                    });
+            if (status === "approved") {
+                switch (sub.action) {
+                    case "activation": {
+                        await tx.update(poi).set({ isActive: true }).where(eq(poi.id, sub.poiId));
 
-                    break;
-                }
-                case "update": {
-                    await tx
-                        .update(poi)
-                        .set({
-                            description: sub.description,
-                            location: sub.location,
-                            name: sub.name,
-                        })
-                        .where(eq(poi.id, sub.poiId!));
+                        break;
+                    }
+                    case "update": {
+                        const poiResult = await tx.query.poi.findFirst({
+                            where: { id: sub.poiId },
+                            columns: { images: true },
+                        });
 
-                    break;
-                }
-                case "delete": {
-                    await tx.delete(poi).where(eq(poi.id, sub.poiId!));
+                        if (!poiResult) {
+                            throw new NotFoundException(`POI with ID ${sub.poiId} not found`);
+                        }
 
-                    break;
+                        // Update the images array by adding new images and removing specified images
+                        const updatedImages = [...poiResult.images, ...sub.addedImages].filter(
+                            image => !sub.removedImages.includes(image),
+                        );
+
+                        await tx
+                            .update(poi)
+                            .set({
+                                name: sub.name ?? undefined,
+                                description: sub.description ?? undefined,
+                                location: sub.location ?? undefined,
+                                menuId: sub.menuId ?? undefined,
+                                audioPriority: sub.audioPriority ?? undefined,
+                                images: updatedImages,
+                            })
+                            .where(eq(poi.id, sub.poiId));
+
+                        if (sub.removedImages.length > 0) {
+                            await this.assetsService.deleteMany(sub.removedImages);
+                        }
+
+                        break;
+                    }
+                    case "delete": {
+                        await tx.delete(poi).where(eq(poi.id, sub.poiId));
+
+                        break;
+                    }
                 }
             }
 
@@ -204,11 +216,11 @@ export class AdminService extends EventEmitter {
         message: string,
         adminNote?: string,
     ) {
-        await this.db.insert(ownerNotification).values({
-            userId: ownerId,
-            submissionId,
-            message,
-            adminNote,
-        });
+        const notification = await this.db
+            .insert(ownerNotification)
+            .values({ userId: ownerId, submissionId, message, adminNote })
+            .returning();
+
+        this.ownerService.emit(`notification:${ownerId}`, notification[0]);
     }
 }

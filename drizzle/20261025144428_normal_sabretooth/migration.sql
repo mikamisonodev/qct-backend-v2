@@ -1,6 +1,7 @@
 CREATE TYPE "action" AS ENUM('create', 'update', 'delete');--> statement-breakpoint
 CREATE TYPE "language" AS ENUM('vi', 'en', 'ja', 'ko', 'zh-CN');--> statement-breakpoint
 CREATE TYPE "status" AS ENUM('processing', 'completed', 'failed');--> statement-breakpoint
+CREATE TYPE "submission_action" AS ENUM('activation', 'update', 'delete');--> statement-breakpoint
 CREATE TYPE "submission_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
 CREATE TABLE "account" (
 	"id" varchar(64) PRIMARY KEY,
@@ -127,12 +128,14 @@ CREATE TABLE "poi_menu_localization" (
 --> statement-breakpoint
 CREATE TABLE "poi_submission" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	"name" varchar(128) NOT NULL,
-	"description" varchar(2048) NOT NULL,
+	"name" varchar(128),
+	"description" varchar(2048),
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
-	"location" geometry(point,4326) NOT NULL,
-	"action" "action" NOT NULL,
-	"poi_id" uuid,
+	"removed_images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
+	"location" geometry(point,4326),
+	"action" "submission_action" NOT NULL,
+	"audio_priority" smallint,
+	"poi_id" uuid NOT NULL,
 	"owner_id" varchar(64) NOT NULL,
 	"menu_id" uuid,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,

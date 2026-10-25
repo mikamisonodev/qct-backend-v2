@@ -1,4 +1,5 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import { EventEmitter } from "events";
 
 import { DatabaseProviderKey } from "@/constants.js";
 import { ownerRegistration, poiSubmission } from "@/db/schemas/index.js";
@@ -9,9 +10,21 @@ type CreateOwnerRegistrationInput = {
     businessPhone: string;
 };
 
+type CreatePoiSubmissionInput = {
+    name?: string;
+    description?: string;
+    location?: { x: number; y: number };
+    menuId?: string;
+    addedImages?: string[];
+    removedImages?: string[];
+    audioPriority?: number;
+};
+
 @Injectable()
-export class OwnerService {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
+export class OwnerService extends EventEmitter {
+    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {
+        super({ captureRejections: true });
+    }
 
     public async createRegistration(userId: string, input: CreateOwnerRegistrationInput) {
         await this.db.insert(ownerRegistration).values({
@@ -22,54 +35,32 @@ export class OwnerService {
         });
     }
 
-    public async createPoiSubmission<Action extends "create" | "update" | "delete">(
+    public async createPoiSubmission(
         ownerId: string,
-        action: Action,
-        data: Action extends "create"
-            ? typeof poiSubmission.$inferInsert
-            : Partial<typeof poiSubmission.$inferInsert>,
+        action: "activation" | "update" | "delete",
+        poiId: string,
+        data: CreatePoiSubmissionInput = {},
     ) {
-        if (data.action !== "create" && data.poiId) {
-            const currentPoi = await this.db.query.poi.findFirst({
-                where: { id: data.poiId, ownerId },
-                columns: {
-                    description: true,
-                    location: true,
-                    menuId: true,
-                    name: true,
-                },
-            });
+        await this.db.insert(poiSubmission).values({
+            action,
+            name: data.name,
+            description: data.description,
+            menuId: data.menuId,
+            location: data.location,
+            addedImages: data.addedImages,
+            removedImages: data.removedImages,
+            audioPriority: data.audioPriority,
+            ownerId,
+            poiId,
+        });
+    }
 
-            if (!currentPoi) {
-                throw new NotFoundException();
-            }
-
-            const [result] = await this.db
-                .insert(poiSubmission)
-                .values({
-                    ownerId,
-                    action,
-                    ...currentPoi,
-                    ...data,
-                })
-                .returning({
-                    id: poiSubmission.id,
-                });
-
-            return result;
-        } else {
-            const [result] = await this.db
-                .insert(poiSubmission)
-                .values({
-                    ...(data as typeof poiSubmission.$inferInsert),
-                    ownerId,
-                    action,
-                })
-                .returning({
-                    id: poiSubmission.id,
-                });
-
-            return result;
-        }
+    public async getNotifications(userId: string, limit: number, offset: number) {
+        return this.db.query.ownerNotification.findMany({
+            where: { userId },
+            orderBy: { createdAt: "desc" },
+            limit,
+            offset,
+        });
     }
 }

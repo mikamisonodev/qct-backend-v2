@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "4930c363-95ed-4ecf-9fe4-f2bfcd1ec14a",
+  "id": "07f5e481-063a-4341-942f-6abf3c26e74b",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -35,6 +35,16 @@
         "failed"
       ],
       "name": "status",
+      "entityType": "enums",
+      "schema": "public"
+    },
+    {
+      "values": [
+        "activation",
+        "update",
+        "delete"
+      ],
+      "name": "submission_action",
       "entityType": "enums",
       "schema": "public"
     },
@@ -1313,7 +1323,7 @@
     {
       "type": "varchar(128)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1326,7 +1336,7 @@
     {
       "type": "varchar(2048)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1350,9 +1360,22 @@
       "table": "poi_submission"
     },
     {
-      "type": "geometry(point,4326)",
+      "type": "varchar(128)",
       "typeSchema": null,
       "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "name": "removed_images",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_submission"
+    },
+    {
+      "type": "geometry(point,4326)",
+      "typeSchema": null,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1363,7 +1386,7 @@
       "table": "poi_submission"
     },
     {
-      "type": "action",
+      "type": "submission_action",
       "typeSchema": "public",
       "notNull": true,
       "dimensions": 0,
@@ -1376,9 +1399,22 @@
       "table": "poi_submission"
     },
     {
-      "type": "uuid",
+      "type": "smallint",
       "typeSchema": null,
       "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "audio_priority",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_submission"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,

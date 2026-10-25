@@ -1,17 +1,22 @@
-import { Body, Controller, Inject, Post } from "@nestjs/common";
+import {
+    Body,
+    Controller,
+    DefaultValuePipe,
+    Get,
+    ParseIntPipe,
+    Post,
+    Query,
+    Sse,
+} from "@nestjs/common";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
-
-import { AuthProviderKey } from "@/constants.js";
+import { fromEvent } from "rxjs";
 
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
 
 @Controller("owner")
 export class OwnerController {
-    constructor(
-        @Inject(AuthProviderKey) private readonly authProvider: App.AuthProviderValue,
-        private readonly ownerService: OwnerService,
-    ) {}
+    constructor(private readonly ownerService: OwnerService) {}
 
     @Post("registation")
     public async createOwnerRegistration(
@@ -23,5 +28,19 @@ export class OwnerController {
             businessAddress: body.businessAddress,
             businessPhone: body.businessPhone,
         });
+    }
+
+    @Get("notification")
+    public async getNotifications(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
+        @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+    ) {
+        return this.ownerService.getNotifications(session.user.id, limit, offset);
+    }
+
+    @Sse("notification/stream")
+    public receiveNotification(@Session() session: UserSession<App.AuthProviderValue>) {
+        return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }
 }
