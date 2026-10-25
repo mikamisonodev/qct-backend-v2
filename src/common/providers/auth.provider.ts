@@ -21,16 +21,6 @@ const useFactory = async (configService: ConfigService, db: App.Database, cache:
             enabled: true,
             autoSignIn: true,
         },
-        user: {
-            additionalFields: {
-                isPoiOwnerVerified: {
-                    type: "boolean",
-                    defaultValue: false,
-                    required: true,
-                    input: false,
-                },
-            },
-        },
     });
 
     try {

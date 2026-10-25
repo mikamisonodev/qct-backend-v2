@@ -1,6 +1,5 @@
-import { Body, Controller, Inject, Post, Res } from "@nestjs/common";
-import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
-import type { Response } from "express";
+import { Body, Controller, Inject, Post } from "@nestjs/common";
+import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
 import { AuthProviderKey } from "@/constants.js";
 
@@ -14,32 +13,15 @@ export class OwnerController {
         private readonly ownerService: OwnerService,
     ) {}
 
-    @AllowAnonymous()
     @Post("registation")
     public async createOwnerRegistration(
-        @Res({ passthrough: true }) res: Response,
+        @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: RegistrationDto,
     ) {
-        const result = await this.authProvider.api.createUser({
-            returnHeaders: true,
-            body: {
-                name: body.name,
-                email: body.email,
-                password: body.password,
-                role: "poiOwner",
-            },
-        });
-
-        await this.ownerService.createRegistration(result.response.user.id, {
+        await this.ownerService.createRegistration(session.user.id, {
             businessName: body.businessName,
             businessAddress: body.businessAddress,
             businessPhone: body.businessPhone,
         });
-
-        for (const [key, value] of result.headers.entries()) {
-            res.setHeader(key, value);
-        }
-
-        return result.response;
     }
 }

@@ -3,7 +3,6 @@ import {
     Controller,
     DefaultValuePipe,
     Delete,
-    ForbiddenException,
     Get,
     HttpStatus,
     NotFoundException,
@@ -75,10 +74,6 @@ export class OwnerPoiController {
         )
         images: Express.Multer.File[],
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         return this.ownerService.createPoiSubmission(session.user.id, "create", {
             name: body.name,
             description: body.description,
@@ -97,10 +92,6 @@ export class OwnerPoiController {
         @Param("id") id: string,
         @Body() body: UpdatePoiDto,
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         return this.ownerService.createPoiSubmission(session.user.id, "update", {
             location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
             name: body.name,
@@ -116,10 +107,6 @@ export class OwnerPoiController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         return this.ownerService.createPoiSubmission(session.user.id, "delete", {
             action: "delete",
             poiId: id,

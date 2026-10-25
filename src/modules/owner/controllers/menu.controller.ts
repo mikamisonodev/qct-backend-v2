@@ -2,7 +2,6 @@ import {
     Body,
     Controller,
     Delete,
-    ForbiddenException,
     Get,
     HttpCode,
     HttpStatus,
@@ -63,10 +62,6 @@ export class OwnerMenuController {
         )
         image: Express.Multer.File,
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         return this.menuService.create(session.user.id, image, body);
     }
 
@@ -87,10 +82,6 @@ export class OwnerMenuController {
         )
         image?: Express.Multer.File,
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         const menu = await this.menuService.update(id, session.user.id, body, image);
 
         if (!menu) {
@@ -107,10 +98,6 @@ export class OwnerMenuController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
     ) {
-        if (!session.user.isPoiOwnerVerified) {
-            throw new ForbiddenException("User is not verified as a POI owner");
-        }
-
         const menu = await this.menuService.delete(id, session.user.id);
 
         if (!menu) {

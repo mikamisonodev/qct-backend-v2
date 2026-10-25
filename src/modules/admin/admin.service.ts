@@ -184,7 +184,7 @@ export class AdminService extends EventEmitter {
             }
 
             if (status === "approved") {
-                await tx.update(user).set({ isPoiOwnerVerified: true });
+                await tx.update(user).set({ role: "poiOwner" });
             }
 
             return result[0];
