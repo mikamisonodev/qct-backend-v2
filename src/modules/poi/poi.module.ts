@@ -1,14 +1,16 @@
+import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 
 import { AudioModule } from "@/modules/audio/audio.module.js";
 
 import { PoiController } from "./poi.controller.js";
 import { PoiService } from "./poi.service.js";
+import { PoiImageProcessor } from "./poi-image.processor.js";
 
 @Module({
-    imports: [AudioModule],
+    imports: [AudioModule, BullModule.registerQueue({ name: "poi-image-upload" })],
     controllers: [PoiController],
-    providers: [PoiService],
+    providers: [PoiService, PoiImageProcessor],
     exports: [PoiService],
 })
 export class PoiModule {}

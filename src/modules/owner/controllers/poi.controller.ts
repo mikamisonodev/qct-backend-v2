@@ -18,7 +18,7 @@ import {
     UploadedFiles,
     UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FilesInterceptor } from "@nestjs/platform-express";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
 import { DatabaseProviderKey } from "@/constants.js";
@@ -61,7 +61,7 @@ export class OwnerPoiController {
 
     @Post("poi")
     @Roles(["poiOwner"])
-    @UseInterceptors(FileInterceptor("images"))
+    @UseInterceptors(FilesInterceptor("images", 10))
     public async createPoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: CreatePoiDto,
@@ -76,11 +76,12 @@ export class OwnerPoiController {
         )
         images: Express.Multer.File[],
     ) {
-        return this.poiService.create(session.user.id, body);
+        return this.poiService.create(session.user.id, body, images);
     }
 
     @Patch("poi/:id")
     @Roles(["poiOwner"])
+    @UseInterceptors(FilesInterceptor("images", 10))
     @HttpCode(HttpStatus.NO_CONTENT)
     public async updatePoi(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -108,7 +109,7 @@ export class OwnerPoiController {
 
         if (poi.isActive) {
             await this.ownerService.createPoiSubmission(session.user.id, "update", id, {
-                addedImages: [],
+                addedImages: await this.poiService.enqueueImageUploads(id, images),
                 removedImages: body.removedImages,
                 name: body.name,
                 description: body.description,
@@ -117,7 +118,7 @@ export class OwnerPoiController {
                 menuId: body.menuId,
             });
         } else {
-            await this.poiService.update(id, session.user.id, body);
+            await this.poiService.update(id, session.user.id, body, images);
         }
     }
 

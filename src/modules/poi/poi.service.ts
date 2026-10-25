@@ -1,8 +1,12 @@
+import { InjectQueue } from "@nestjs/bullmq";
 import { Inject, Injectable } from "@nestjs/common";
+import type { Queue } from "bullmq";
+import crypto from "crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { EventEmitter } from "events";
 import { fromEvent, merge } from "rxjs";
 
+import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { poi, poiMenu } from "@/db/schemas/index.js";
 import { AudioService } from "@/modules/audio/audio.service.js";
@@ -13,7 +17,9 @@ import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 export class PoiService extends EventEmitter {
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
+        @InjectQueue("poi-image-upload") private readonly imageQueue: Queue,
         private readonly audioService: AudioService,
+        private readonly assetsService: AssetsService,
     ) {
         super({ captureRejections: true });
     }
@@ -142,7 +148,7 @@ export class PoiService extends EventEmitter {
         });
     }
 
-    public async create(ownerId: string, data: CreatePoiDto) {
+    public async create(ownerId: string, data: CreatePoiDto, images: Express.Multer.File[] = []) {
         const [result] = await this.db
             .insert(poi)
             .values({
@@ -160,11 +166,50 @@ export class PoiService extends EventEmitter {
             });
 
         await this.audioService.processAudio(result.id, ownerId, data.description);
+        await this.enqueueImageUploads(result.id, images);
 
         return result;
     }
 
-    public async update(id: string, ownerId: string, data: UpdatePoiDto) {
+    public async enqueueImageUploads(poiId: string, files: Express.Multer.File[] = []) {
+        const images = files.map(file => {
+            const extension = file.mimetype === "image/png" ? "png" : "jpg";
+            const hash = crypto.createHash("sha256").update(file.buffer).digest("hex");
+
+            return {
+                key: `poi/${poiId}/${hash}.${extension}`,
+                contentType: file.mimetype,
+                data: file.buffer.toString("base64"),
+            };
+        });
+
+        await Promise.all(
+            images.map(image =>
+                this.imageQueue.add(
+                    "upload-poi-image",
+                    { poiId, image },
+                    { attempts: 3, backoff: { type: "exponential", delay: 1000 } },
+                ),
+            ),
+        );
+
+        return images.map(image => image.key);
+    }
+
+    public async update(
+        id: string,
+        ownerId: string,
+        data: UpdatePoiDto,
+        files: Express.Multer.File[] = [],
+    ) {
+        const addedImages = await this.enqueueImageUploads(id, files);
+        const existingPoi = await this.db.query.poi.findFirst({
+            where: { id, ownerId },
+            columns: { images: true },
+        });
+        if (!existingPoi) return;
+
+        const removedImages = data.removedImages ?? [];
         const result = await this.db
             .update(poi)
             .set({
@@ -173,6 +218,10 @@ export class PoiService extends EventEmitter {
                 audioPriority: data.audioPriority,
                 description: data.description,
                 menuId: data.menuId,
+                images: [
+                    ...existingPoi.images.filter(image => !removedImages.includes(image)),
+                    ...addedImages,
+                ],
             })
             .where(and(eq(poi.id, id), eq(poi.ownerId, ownerId)))
             .returning({
@@ -183,6 +232,8 @@ export class PoiService extends EventEmitter {
             });
 
         if (!result.length) return;
+
+        if (removedImages.length) await this.assetsService.deleteMany(removedImages);
 
         const [poiUpdated] = result;
 
