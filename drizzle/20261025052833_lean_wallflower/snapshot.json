@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "cc3f44d8-6db8-4d16-86bd-ce3e334519ae",
+  "id": "4930c363-95ed-4ecf-9fe4-f2bfcd1ec14a",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -448,19 +448,6 @@
       "generated": null,
       "identity": null,
       "name": "email_verified",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "name": "is_poi_owner_verified",
       "entityType": "columns",
       "schema": "public",
       "table": "user"

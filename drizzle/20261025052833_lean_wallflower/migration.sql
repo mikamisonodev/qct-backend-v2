@@ -35,7 +35,6 @@ CREATE TABLE "user" (
 	"name" varchar(128) NOT NULL,
 	"email" varchar(64) NOT NULL UNIQUE,
 	"email_verified" boolean DEFAULT false NOT NULL,
-	"is_poi_owner_verified" boolean DEFAULT false NOT NULL,
 	"role" varchar(32) DEFAULT 'user' NOT NULL,
 	"banned" boolean DEFAULT false NOT NULL,
 	"ban_reason" varchar(256),
