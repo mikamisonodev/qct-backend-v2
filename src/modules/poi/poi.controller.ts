@@ -2,7 +2,6 @@ import {
     Controller,
     DefaultValuePipe,
     Get,
-    Inject,
     NotFoundException,
     Param,
     ParseFloatPipe,
@@ -11,16 +10,11 @@ import {
 } from "@nestjs/common";
 import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 
-import { DatabaseProviderKey } from "@/constants.js";
-
 import { PoiService } from "./poi.service.js";
 
 @Controller("poi")
 export class PoiController {
-    constructor(
-        @Inject(DatabaseProviderKey) private readonly db: App.Database,
-        private readonly poiService: PoiService,
-    ) {}
+    constructor(private readonly poiService: PoiService) {}
 
     @Get()
     @AllowAnonymous()
