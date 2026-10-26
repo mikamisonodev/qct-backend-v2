@@ -16,8 +16,8 @@ import { OwnerService } from "@/modules/owner/owner.service.js";
 export class AdminService {
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
-        private readonly ownerService: OwnerService,
         private readonly assetsService: AssetsService,
+        private readonly ownerService: OwnerService,
     ) {}
 
     public async getPoiSubmissions(orderBy: "asc" | "desc", limit: number, offset: number) {

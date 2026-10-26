@@ -42,7 +42,7 @@ export class PoiController {
     public async getNearby(
         @Query("lat", ParseFloatPipe) lat: number,
         @Query("lng", ParseFloatPipe) lng: number,
-        @Query("radius", ParseFloatPipe) radius: number,
+        @Query("radius", ParseIntPipe) radius: number,
     ) {
         return this.poiService.getNearby(lat, lng, radius);
     }
