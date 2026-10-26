@@ -1,5 +1,5 @@
 import { BullModule } from "@nestjs/bullmq";
-import { Module } from "@nestjs/common";
+import { forwardRef,Module } from "@nestjs/common";
 
 import { PoiModule } from "@/modules/poi/poi.module.js";
 
@@ -8,7 +8,7 @@ import * as processors from "./audio.processor.js";
 import { AudioService } from "./audio.service.js";
 
 @Module({
-    imports: [PoiModule, BullModule.registerQueue({ name: "audio-processing" })],
+    imports: [BullModule.registerQueue({ name: "audio-processing" }), forwardRef(() => PoiModule)],
     providers: [AudioService, ...Object.values(processors)],
     controllers: [AudioController],
     exports: [AudioService],

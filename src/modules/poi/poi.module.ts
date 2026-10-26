@@ -1,5 +1,5 @@
 import { BullModule } from "@nestjs/bullmq";
-import { Module } from "@nestjs/common";
+import { forwardRef,Module } from "@nestjs/common";
 
 import { AudioModule } from "@/modules/audio/audio.module.js";
 
@@ -8,7 +8,10 @@ import { PoiService } from "./poi.service.js";
 import { PoiImageProcessor } from "./poi-image.processor.js";
 
 @Module({
-    imports: [AudioModule, BullModule.registerQueue({ name: "poi-image-upload" })],
+    imports: [
+        BullModule.registerQueue({ name: "poi-image-upload" }),
+        forwardRef(() => AudioModule),
+    ],
     controllers: [PoiController],
     providers: [PoiService, PoiImageProcessor],
     exports: [PoiService],
