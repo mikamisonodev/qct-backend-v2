@@ -16,6 +16,14 @@ const middleware = (app: NestExpressApplication) => {
         .setTitle("Hệ thống du lịch ẩm thực Quận 4")
         .setDescription("API Reference cho hệ thống du lịch ẩm thực Quận 4")
         .setVersion("1.0")
+        .addBearerAuth()
+        .addTag("Health", "Kiểm tra trạng thái server")
+        .addTag("Admin", "Quản trị hệ thống - Duyệt POI & đăng ký chủ quán")
+        .addTag("Menu", "Thực đơn công khai")
+        .addTag("POI", "Địa điểm du lịch ẩm thực công khai")
+        .addTag("Owner", "Quản lý tài khoản chủ quán")
+        .addTag("Owner - Menu", "Chủ quán quản lý thực đơn")
+        .addTag("Owner - POI", "Chủ quán quản lý địa điểm")
         .build();
 
     app.use(

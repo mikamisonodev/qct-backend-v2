@@ -8,17 +8,30 @@ import {
     Query,
     Sse,
 } from "@nestjs/common";
+import {
+    ApiCreatedResponse,
+    ApiOkResponse,
+    ApiOperation,
+    ApiQuery,
+    ApiTags,
+} from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent } from "rxjs";
 
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
 
+@ApiTags("Owner")
 @Controller("owner")
 export class OwnerController {
     constructor(private readonly ownerService: OwnerService) {}
 
     @Post("registation")
+    @ApiOperation({
+        summary: "Đăng ký chủ quán",
+        description: "Tạo yêu cầu đăng ký chủ quán mới với thông tin doanh nghiệp.",
+    })
+    @ApiCreatedResponse({ description: "Yêu cầu đăng ký đã được tạo thành công" })
     public async createOwnerRegistration(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: RegistrationDto,
@@ -31,6 +44,23 @@ export class OwnerController {
     }
 
     @Get("notification")
+    @ApiOperation({
+        summary: "Lấy danh sách thông báo",
+        description: "Lấy danh sách thông báo của chủ quán với phân trang.",
+    })
+    @ApiQuery({
+        name: "limit",
+        required: false,
+        type: Number,
+        description: "Số lượng kết quả mỗi trang (mặc định: 10)",
+    })
+    @ApiQuery({
+        name: "offset",
+        required: false,
+        type: Number,
+        description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
+    })
+    @ApiOkResponse({ description: "Danh sách thông báo" })
     public async getNotifications(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
@@ -40,6 +70,12 @@ export class OwnerController {
     }
 
     @Sse("notification/stream")
+    @ApiOperation({
+        summary: "Stream thông báo thời gian thực",
+        description:
+            "Kết nối SSE (Server-Sent Events) để nhận thông báo thời gian thực cho chủ quán.",
+    })
+    @ApiOkResponse({ description: "SSE stream thông báo" })
     public receiveNotification(@Session() session: UserSession<App.AuthProviderValue>) {
         return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }
