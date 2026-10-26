@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import {
     ApiCreatedResponse,
+    ApiNotFoundResponse,
     ApiOkResponse,
     ApiOperation,
     ApiQuery,
@@ -18,6 +19,11 @@ import {
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent } from "rxjs";
 
+import {
+    notificationResponse,
+    ownerRegistrationDetailResponse,
+} from "@/common/swagger/response.schemas.js";
+
 import { RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
 
@@ -25,6 +31,36 @@ import { OwnerService } from "./owner.service.js";
 @Controller("owner")
 export class OwnerController {
     constructor(private readonly ownerService: OwnerService) {}
+
+    @Get("registation")
+    @ApiOperation({
+        summary: "Lấy thông tin đăng ký chủ quán",
+        description: "Lấy thông tin đăng ký của chủ quán theo ID.",
+    })
+    @ApiQuery({
+        name: "limit",
+        required: false,
+        type: Number,
+        description: "Số lượng kết quả mỗi trang (mặc định: 10)",
+    })
+    @ApiQuery({
+        name: "offset",
+        required: false,
+        type: Number,
+        description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
+    })
+    @ApiOkResponse({
+        description: "Thông tin đăng ký chủ quán",
+        schema: { type: "array", items: ownerRegistrationDetailResponse },
+    })
+    @ApiNotFoundResponse({ description: "Không tìm thấy đăng ký chủ quán" })
+    public async getOwnerRegistration(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
+        @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+    ) {
+        return await this.ownerService.getRegistration(session.user.id, limit, offset);
+    }
 
     @Post("registation")
     @ApiOperation({
@@ -60,7 +96,10 @@ export class OwnerController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách thông báo" })
+    @ApiOkResponse({
+        description: "Danh sách thông báo",
+        schema: { type: "array", items: notificationResponse },
+    })
     public async getNotifications(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
@@ -75,7 +114,14 @@ export class OwnerController {
         description:
             "Kết nối SSE (Server-Sent Events) để nhận thông báo thời gian thực cho chủ quán.",
     })
-    @ApiOkResponse({ description: "SSE stream thông báo" })
+    @ApiOkResponse({
+        description: "SSE stream thông báo",
+        content: {
+            "text/event-stream": {
+                schema: { type: "object", properties: { data: notificationResponse } },
+            },
+        },
+    })
     public receiveNotification(@Session() session: UserSession<App.AuthProviderValue>) {
         return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }

@@ -28,33 +28,42 @@ import {
 } from "@nestjs/swagger";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
+import {
+    createdMenuResponse,
+    menuDetailResponse,
+    ownerMenuResponse,
+    progressEventResponse,
+} from "@/common/swagger/response.schemas.js";
 import { CreateMenuDto, UpdateMenuDto } from "@/modules/menu/dto/index.js";
 import { MenuService } from "@/modules/menu/menu.service.js";
 
 @ApiTags("Owner - Menu")
-@Controller("owner")
+@Controller("owner/menu")
 export class OwnerMenuController {
     constructor(private readonly menuService: MenuService) {}
 
-    @Get("menu")
+    @Get()
     @Roles(["poiOwner"])
     @ApiOperation({
         summary: "Lấy danh sách thực đơn của chủ quán",
         description: "Lấy tất cả thực đơn thuộc sở hữu của chủ quán đang đăng nhập.",
     })
-    @ApiOkResponse({ description: "Danh sách thực đơn của chủ quán" })
+    @ApiOkResponse({
+        description: "Danh sách thực đơn của chủ quán",
+        schema: { type: "array", items: ownerMenuResponse },
+    })
     public async getMenus(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.menuService.getAllByOwner(session.user.id);
     }
 
-    @Get("menu/:id")
+    @Get(":id")
     @Roles(["poiOwner"])
     @ApiOperation({
         summary: "Lấy chi tiết thực đơn theo ID",
         description: "Lấy thông tin chi tiết thực đơn của chủ quán theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của thực đơn" })
-    @ApiOkResponse({ description: "Chi tiết thực đơn" })
+    @ApiOkResponse({ description: "Chi tiết thực đơn", schema: menuDetailResponse })
     @ApiNotFoundResponse({ description: "Không tìm thấy thực đơn" })
     public async getMenuById(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -69,7 +78,7 @@ export class OwnerMenuController {
         return menu;
     }
 
-    @Post("menu")
+    @Post()
     @Roles(["poiOwner"])
     @UseInterceptors(FileInterceptor("image"))
     @ApiOperation({
@@ -102,7 +111,10 @@ export class OwnerMenuController {
             },
         },
     })
-    @ApiCreatedResponse({ description: "Thực đơn đã được tạo thành công" })
+    @ApiCreatedResponse({
+        description: "Thực đơn đã được tạo thành công",
+        schema: createdMenuResponse,
+    })
     public async createMenu(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: CreateMenuDto,
@@ -120,7 +132,7 @@ export class OwnerMenuController {
         return this.menuService.create(session.user.id, image, body);
     }
 
-    @Patch("menu/:id")
+    @Patch(":id")
     @Roles(["poiOwner"])
     @UseInterceptors(FileInterceptor("image"))
     @ApiOperation({
@@ -146,7 +158,7 @@ export class OwnerMenuController {
             },
         },
     })
-    @ApiOkResponse({ description: "Thực đơn đã được cập nhật" })
+    @ApiOkResponse({ description: "Thực đơn đã được cập nhật", schema: createdMenuResponse })
     @ApiNotFoundResponse({ description: "Không tìm thấy thực đơn" })
     public async updateMenu(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -172,7 +184,7 @@ export class OwnerMenuController {
         return menu;
     }
 
-    @Delete("menu/:id")
+    @Delete(":id")
     @Roles(["poiOwner"])
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({
@@ -196,12 +208,19 @@ export class OwnerMenuController {
     }
 
     @Roles(["poiOwner"])
-    @Sse("menu/translation-task")
+    @Sse("translation-task")
     @ApiOperation({
         summary: "Stream trạng thái dịch thực đơn",
         description: "Kết nối SSE để theo dõi tiến trình dịch thực đơn sang các ngôn ngữ khác.",
     })
-    @ApiOkResponse({ description: "SSE stream trạng thái dịch thuật" })
+    @ApiOkResponse({
+        description: "SSE stream trạng thái dịch thuật",
+        content: {
+            "text/event-stream": {
+                schema: { type: "object", properties: { data: progressEventResponse } },
+            },
+        },
+    })
     public menuTranslationTaskStream(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.menuService.getMenuTranslationTaskStream(session.user.id);
     }

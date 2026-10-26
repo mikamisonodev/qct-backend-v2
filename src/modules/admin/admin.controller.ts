@@ -20,6 +20,12 @@ import {
 } from "@nestjs/swagger";
 import { Roles } from "@thallesp/nestjs-better-auth";
 
+import {
+    adminPoiResponse,
+    adminPoiSubmissionResponse,
+    ownerRegistrationResponse,
+} from "@/common/swagger/response.schemas.js";
+
 import { AdminService } from "./admin.service.js";
 import { SubmissionDto } from "./dto/index.js";
 
@@ -53,7 +59,10 @@ export class AdminController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách bài nộp POI" })
+    @ApiOkResponse({
+        description: "Danh sách bài nộp POI",
+        schema: { type: "array", items: adminPoiSubmissionResponse },
+    })
     public async getPoiSubmissions(
         @Query("orderBy", new DefaultValuePipe("desc")) orderBy: "asc" | "desc",
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
@@ -68,7 +77,7 @@ export class AdminController {
         description: "Lấy thông tin chi tiết của một bài nộp địa điểm du lịch ẩm thực theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của bài nộp POI" })
-    @ApiOkResponse({ description: "Chi tiết bài nộp POI" })
+    @ApiOkResponse({ description: "Chi tiết bài nộp POI", schema: adminPoiResponse })
     public async getPoiSubmission(@Param("id") id: string) {
         return this.adminService.getPoiSubmission(id);
     }
@@ -120,7 +129,10 @@ export class AdminController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách đăng ký chủ quán" })
+    @ApiOkResponse({
+        description: "Danh sách đăng ký chủ quán",
+        schema: { type: "array", items: ownerRegistrationResponse },
+    })
     public async getOwnerRegistations(
         @Query("orderBy", new DefaultValuePipe("desc")) orderBy: "asc" | "desc",
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
@@ -135,7 +147,10 @@ export class AdminController {
         description: "Lấy thông tin chi tiết của một yêu cầu đăng ký chủ quán theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của yêu cầu đăng ký" })
-    @ApiOkResponse({ description: "Chi tiết đăng ký chủ quán" })
+    @ApiOkResponse({
+        description: "Chi tiết đăng ký chủ quán",
+        schema: ownerRegistrationResponse,
+    })
     public getOwnerRegistation(@Param("id") id: string) {
         return this.adminService.getOwnerRegistation(id);
     }

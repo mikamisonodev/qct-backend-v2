@@ -26,6 +26,96 @@ export class OwnerService extends EventEmitter {
         super({ captureRejections: true });
     }
 
+    public async getRegistration(userId: string, limit: number, offset: number) {
+        return this.db.query.ownerRegistration.findMany({
+            where: { userId },
+            limit,
+            offset,
+            columns: {
+                id: true,
+                businessName: true,
+                businessAddress: true,
+                businessPhone: true,
+                status: true,
+                adminNote: true,
+                createdAt: true,
+            },
+        });
+    }
+
+    public async getPoiSubmissions(ownerId: string, limit: number, offset: number) {
+        return this.db.query.poiSubmission.findMany({
+            where: { ownerId },
+            limit,
+            offset,
+            columns: {
+                id: true,
+                name: true,
+                status: true,
+                action: true,
+                createdAt: true,
+            },
+            with: {
+                poi: {
+                    columns: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                menu: {
+                    columns: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
+    }
+
+    public async getPoiSubmissionById(ownerId: string, submissionId: string) {
+        return this.db.query.poiSubmission.findFirst({
+            where: { ownerId, id: submissionId },
+            columns: {
+                id: true,
+                name: true,
+                description: true,
+                status: true,
+                action: true,
+                createdAt: true,
+                location: true,
+                addedImages: true,
+                removedImages: true,
+                audioPriority: true,
+                adminNote: true,
+            },
+            with: {
+                poi: {
+                    columns: {
+                        id: true,
+                        name: true,
+                        description: true,
+                        createdAt: true,
+                        location: true,
+                        audioPriority: true,
+                        audioStatus: true,
+                        images: true,
+                    },
+                },
+                menu: {
+                    columns: {
+                        id: true,
+                        address: true,
+                        name: true,
+                        description: true,
+                        image: true,
+                        translateStatus: true,
+                        createdAt: true,
+                    },
+                },
+            },
+        });
+    }
+
     public async createRegistration(userId: string, input: CreateOwnerRegistrationInput) {
         await this.db.insert(ownerRegistration).values({
             businessAddress: input.businessAddress,

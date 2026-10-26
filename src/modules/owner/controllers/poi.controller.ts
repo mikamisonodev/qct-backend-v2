@@ -33,13 +33,19 @@ import {
 } from "@nestjs/swagger";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
+import {
+    createdPoiResponse,
+    ownerPoiDetailResponse,
+    ownerPoiResponse,
+    progressEventResponse,
+} from "@/common/swagger/response.schemas.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { OwnerService } from "@/modules/owner/owner.service.js";
 import { CreatePoiDto, UpdatePoiDto } from "@/modules/poi/dto/index.js";
 import { PoiService } from "@/modules/poi/poi.service.js";
 
 @ApiTags("Owner - POI")
-@Controller("owner")
+@Controller("owner/poi")
 export class OwnerPoiController {
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
@@ -47,7 +53,7 @@ export class OwnerPoiController {
         private readonly poiService: PoiService,
     ) {}
 
-    @Get("poi")
+    @Get()
     @Roles(["poiOwner"])
     @ApiOperation({
         summary: "Lấy danh sách POI của chủ quán",
@@ -66,7 +72,10 @@ export class OwnerPoiController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách POI của chủ quán" })
+    @ApiOkResponse({
+        description: "Danh sách POI của chủ quán",
+        schema: { type: "array", items: ownerPoiResponse },
+    })
     public async getPois(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
@@ -75,14 +84,14 @@ export class OwnerPoiController {
         return this.poiService.getPoisFromOwner(session.user.id, limit, offset);
     }
 
-    @Get("poi/:id")
+    @Get(":id")
     @Roles(["poiOwner"])
     @ApiOperation({
         summary: "Lấy chi tiết POI theo ID",
         description: "Lấy thông tin chi tiết một địa điểm du lịch ẩm thực của chủ quán theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của địa điểm" })
-    @ApiOkResponse({ description: "Chi tiết POI" })
+    @ApiOkResponse({ description: "Chi tiết POI", schema: ownerPoiDetailResponse })
     @ApiNotFoundResponse({ description: "Không tìm thấy địa điểm" })
     public async getPoiById(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -97,7 +106,7 @@ export class OwnerPoiController {
         return poi;
     }
 
-    @Post("poi")
+    @Post()
     @Roles(["poiOwner"])
     @UseInterceptors(FilesInterceptor("images", 10))
     @ApiOperation({
@@ -141,7 +150,10 @@ export class OwnerPoiController {
             },
         },
     })
-    @ApiCreatedResponse({ description: "Địa điểm đã được tạo thành công" })
+    @ApiCreatedResponse({
+        description: "Địa điểm đã được tạo thành công",
+        schema: createdPoiResponse,
+    })
     public async createPoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: CreatePoiDto,
@@ -159,7 +171,7 @@ export class OwnerPoiController {
         return this.poiService.create(session.user.id, body, images);
     }
 
-    @Patch("poi/:id")
+    @Patch(":id")
     @Roles(["poiOwner"])
     @UseInterceptors(FilesInterceptor("images", 10))
     @HttpCode(HttpStatus.NO_CONTENT)
@@ -239,7 +251,7 @@ export class OwnerPoiController {
         }
     }
 
-    @Delete("poi/:id")
+    @Delete(":id")
     @Roles(["poiOwner"])
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({
@@ -271,13 +283,20 @@ export class OwnerPoiController {
     }
 
     @Roles(["poiOwner"])
-    @Sse("poi/translation-task")
+    @Sse("translation-task")
     @ApiOperation({
         summary: "Stream trạng thái dịch POI",
         description:
             "Kết nối SSE để theo dõi tiến trình dịch thông tin địa điểm sang các ngôn ngữ khác.",
     })
-    @ApiOkResponse({ description: "SSE stream trạng thái dịch thuật" })
+    @ApiOkResponse({
+        description: "SSE stream trạng thái dịch thuật",
+        content: {
+            "text/event-stream": {
+                schema: { type: "object", properties: { data: progressEventResponse } },
+            },
+        },
+    })
     public poiTranslationTaskStream(@Session() session: UserSession<App.AuthProviderValue>) {
         return this.poiService.getPoiTranslationTaskStream(session.user.id);
     }

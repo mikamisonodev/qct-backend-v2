@@ -17,6 +17,12 @@ import {
 } from "@nestjs/swagger";
 import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 
+import {
+    menuDetailResponse,
+    menuSummaryResponse,
+    poiSummaryResponse,
+} from "@/common/swagger/response.schemas.js";
+
 import { MenuService } from "./menu.service.js";
 
 @ApiTags("Menu")
@@ -42,7 +48,10 @@ export class MenuController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách thực đơn" })
+    @ApiOkResponse({
+        description: "Danh sách thực đơn",
+        schema: { type: "array", items: menuSummaryResponse },
+    })
     public getAll(
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
         @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
@@ -57,7 +66,7 @@ export class MenuController {
         description: "Lấy thông tin chi tiết của một thực đơn theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của thực đơn" })
-    @ApiOkResponse({ description: "Chi tiết thực đơn" })
+    @ApiOkResponse({ description: "Chi tiết thực đơn", schema: menuDetailResponse })
     @ApiNotFoundResponse({ description: "Không tìm thấy thực đơn" })
     public async getById(@Param("id") id: string) {
         const result = await this.menuService.getById(id);
@@ -76,7 +85,10 @@ export class MenuController {
         description: "Lấy danh sách các địa điểm du lịch ẩm thực liên kết với thực đơn.",
     })
     @ApiParam({ name: "id", description: "ID của thực đơn" })
-    @ApiOkResponse({ description: "Danh sách POI liên kết với thực đơn" })
+    @ApiOkResponse({
+        description: "Danh sách POI liên kết với thực đơn",
+        schema: { type: "array", items: poiSummaryResponse },
+    })
     @ApiNotFoundResponse({ description: "Không tìm thấy POI nào cho thực đơn này" })
     public async getPoisByMenuId(@Param("id") id: string) {
         const result = await this.menuService.getPoisByMenuId(id);

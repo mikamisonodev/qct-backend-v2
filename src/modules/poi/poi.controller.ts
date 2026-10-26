@@ -18,6 +18,12 @@ import {
 } from "@nestjs/swagger";
 import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 
+import {
+    nearbyPoiResponse,
+    poiDetailResponse,
+    poiSummaryResponse,
+} from "@/common/swagger/response.schemas.js";
+
 import { PoiService } from "./poi.service.js";
 
 @ApiTags("POI")
@@ -43,7 +49,10 @@ export class PoiController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
-    @ApiOkResponse({ description: "Danh sách địa điểm du lịch ẩm thực" })
+    @ApiOkResponse({
+        description: "Danh sách địa điểm du lịch ẩm thực",
+        schema: { type: "array", items: poiSummaryResponse },
+    })
     public async getAllActive(
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
         @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
@@ -58,7 +67,7 @@ export class PoiController {
         description: "Lấy thông tin chi tiết của một địa điểm du lịch ẩm thực theo ID.",
     })
     @ApiParam({ name: "id", description: "ID của địa điểm" })
-    @ApiOkResponse({ description: "Chi tiết địa điểm du lịch ẩm thực" })
+    @ApiOkResponse({ description: "Chi tiết địa điểm du lịch ẩm thực", schema: poiDetailResponse })
     @ApiNotFoundResponse({ description: "Không tìm thấy địa điểm" })
     public async getById(@Param("id") id: string) {
         const result = await this.poiService.getById(id);
@@ -98,7 +107,10 @@ export class PoiController {
         description: "Bán kính tìm kiếm (mét)",
         example: 1000,
     })
-    @ApiOkResponse({ description: "Danh sách địa điểm lân cận" })
+    @ApiOkResponse({
+        description: "Danh sách địa điểm lân cận",
+        schema: { type: "array", items: nearbyPoiResponse },
+    })
     public async getNearby(
         @Query("lat", ParseFloatPipe) lat: number,
         @Query("lng", ParseFloatPipe) lng: number,
