@@ -3,6 +3,6 @@ import { adminAc, defaultStatements, userAc } from "better-auth/plugins/admin/ac
 
 export const ac = createAccessControl(defaultStatements);
 
-export const user = ac.newRole(userAc.statements);
+export const userRole = ac.newRole(userAc.statements);
 export const poiOwner = ac.newRole(userAc.statements);
 export const admin = ac.newRole(adminAc.statements);

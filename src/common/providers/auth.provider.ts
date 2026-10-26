@@ -4,15 +4,18 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin } from "better-auth/plugins";
 import type { Redis } from "ioredis";
+import { Resend } from "resend";
 
 import { ConfigService } from "@/common/services/index.js";
 import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
 import * as schema from "@/db/schemas/index.js";
-import { ac, admin, poiOwner, user } from "@/utils/permissions.js";
+import { ac, admin, poiOwner, userRole } from "@/utils/permissions.js";
 
 const useFactory = async (configService: ConfigService, db: App.Database, cache: Redis) => {
+    const resend = new Resend(configService.get("email.resendApiKey"));
+
     const auth = betterAuth({
-        plugins: [adminPlugin({ ac, roles: { admin, user, poiOwner } })],
+        plugins: [adminPlugin({ ac, roles: { admin, user: userRole, poiOwner } })],
         database: drizzleAdapter(db, { provider: "pg", schema }),
         secondaryStorage: redisStorage({ client: cache }),
         trustedOrigins: configService.get("allowedOrigins"),
@@ -20,6 +23,14 @@ const useFactory = async (configService: ConfigService, db: App.Database, cache:
         emailAndPassword: {
             enabled: true,
             autoSignIn: true,
+            sendResetPassword: async ({ user, url }) => {
+                void resend.emails.send({
+                    from: "support@misonomika.dev",
+                    to: user.email,
+                    subject: "Reset Password",
+                    text: `Click the link to reset your password: ${url}`,
+                });
+            },
         },
     });
 

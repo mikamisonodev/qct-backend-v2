@@ -28,6 +28,9 @@ declare global {
             readonly ADMIN_PASSWORD: string;
             readonly ADMIN_NAME: string;
 
+            // Email
+            readonly RESEND_API_KEY: string;
+
             // App
             readonly CORS_ALLOWED_ORIGINS: string;
 

@@ -11,4 +11,7 @@ export const config = {
         secretKey: process.env.RUSTFS_SECRET_KEY,
         bucket: process.env.RUSTFS_BUCKET_NAME,
     },
+    email: {
+        resendApiKey: process.env.RESEND_API_KEY,
+    },
 };
