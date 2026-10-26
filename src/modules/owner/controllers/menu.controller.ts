@@ -67,6 +67,7 @@ export class OwnerMenuController {
 
     @Patch("menu/:id")
     @Roles(["poiOwner"])
+    @UseInterceptors(FileInterceptor("image"))
     public async updateMenu(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id") id: string,
