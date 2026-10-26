@@ -37,6 +37,8 @@ import {
     createdPoiResponse,
     ownerPoiDetailResponse,
     ownerPoiResponse,
+    ownerPoiSubmissionDetailResponse,
+    ownerPoiSubmissionResponse,
     progressEventResponse,
 } from "@/common/swagger/response.schemas.js";
 import { DatabaseProviderKey } from "@/constants.js";
@@ -52,6 +54,64 @@ export class OwnerPoiController {
         private readonly ownerService: OwnerService,
         private readonly poiService: PoiService,
     ) {}
+
+    @Get("submission")
+    @Roles(["poiOwner"])
+    @ApiOperation({
+        summary: "Lấy danh sách bài nộp POI",
+        description: "Lấy danh sách các bài nộp POI của chủ quán đang đăng nhập.",
+    })
+    @ApiQuery({
+        name: "limit",
+        required: false,
+        type: Number,
+        description: "Số lượng kết quả mỗi trang (mặc định: 10)",
+    })
+    @ApiQuery({
+        name: "offset",
+        required: false,
+        type: Number,
+        description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
+    })
+    @ApiOkResponse({
+        description: "Danh sách bài nộp POI",
+        schema: { type: "array", items: ownerPoiSubmissionResponse },
+    })
+    public async getPoiSubmissions(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
+        @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+    ) {
+        return this.ownerService.getPoiSubmissions(session.user.id, limit, offset);
+    }
+
+    @Get("submission/:id")
+    @Roles(["poiOwner"])
+    @ApiOperation({
+        summary: "Lấy chi tiết bài nộp POI",
+        description: "Lấy thông tin chi tiết bài nộp POI của chủ quán theo ID.",
+    })
+    @ApiParam({ name: "id", description: "ID của bài nộp POI" })
+    @ApiOkResponse({
+        description: "Chi tiết bài nộp POI",
+        schema: ownerPoiSubmissionDetailResponse,
+    })
+    @ApiNotFoundResponse({ description: "Không tìm thấy bài nộp POI" })
+    public async getPoiSubmissionById(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id") submissionId: string,
+    ) {
+        const submission = await this.ownerService.getPoiSubmissionById(
+            session.user.id,
+            submissionId,
+        );
+
+        if (!submission) {
+            throw new NotFoundException();
+        }
+
+        return submission;
+    }
 
     @Get()
     @Roles(["poiOwner"])

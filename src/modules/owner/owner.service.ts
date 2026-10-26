@@ -50,7 +50,6 @@ export class OwnerService extends EventEmitter {
             offset,
             columns: {
                 id: true,
-                name: true,
                 status: true,
                 action: true,
                 createdAt: true,
@@ -58,13 +57,11 @@ export class OwnerService extends EventEmitter {
             with: {
                 poi: {
                     columns: {
-                        id: true,
                         name: true,
                     },
                 },
                 menu: {
                     columns: {
-                        id: true,
                         name: true,
                     },
                 },

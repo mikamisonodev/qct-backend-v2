@@ -225,6 +225,95 @@ export const adminPoiSubmissionResponse: SchemaObject = {
     ],
 };
 
+export const ownerPoiSubmissionResponse: SchemaObject = {
+    type: "object",
+    properties: {
+        id,
+        status: { type: "string", enum: ["pending", "approved", "rejected"] },
+        action: { type: "string", enum: ["activation", "update", "delete"] },
+        createdAt: dateTime,
+        poi: {
+            type: "object",
+            properties: {
+                name: { type: "string" },
+            },
+            required: ["name"],
+        },
+        menu: {
+            type: "object",
+            nullable: true,
+            properties: {
+                name: { type: "string" },
+            },
+            required: ["name"],
+        },
+    },
+    required: ["id", "status", "action", "createdAt", "poi"],
+};
+
+export const ownerPoiSubmissionDetailResponse: SchemaObject = {
+    type: "object",
+    properties: {
+        id,
+        name: { type: "string", nullable: true },
+        description: { type: "string", nullable: true },
+        status: { type: "string", enum: ["pending", "approved", "rejected"] },
+        action: { type: "string", enum: ["activation", "update", "delete"] },
+        createdAt: dateTime,
+        location: { ...location, nullable: true },
+        addedImages: { type: "array", items: { type: "string" } },
+        removedImages: { type: "array", items: { type: "string" } },
+        audioPriority: { type: "integer", nullable: true },
+        adminNote: { type: "string", nullable: true },
+        poi: {
+            type: "object",
+            properties: {
+                id,
+                name: { type: "string" },
+                description: { type: "string" },
+                createdAt: dateTime,
+                location,
+                audioPriority: { type: "integer" },
+                audioStatus: { type: "string" },
+                images: { type: "array", items: { type: "string" } },
+            },
+            required: [
+                "id",
+                "name",
+                "description",
+                "createdAt",
+                "location",
+                "audioPriority",
+                "audioStatus",
+                "images",
+            ],
+        },
+        menu: {
+            type: "object",
+            nullable: true,
+            properties: {
+                id,
+                address: { type: "string" },
+                name: { type: "string" },
+                description: { type: "string" },
+                image: { type: "string" },
+                translateStatus: { type: "string" },
+                createdAt: dateTime,
+            },
+            required: [
+                "id",
+                "address",
+                "name",
+                "description",
+                "image",
+                "translateStatus",
+                "createdAt",
+            ],
+        },
+    },
+    required: ["id", "status", "action", "createdAt", "addedImages", "removedImages", "poi"],
+};
+
 export const adminPoiResponse: SchemaObject = {
     type: "object",
     properties: {
