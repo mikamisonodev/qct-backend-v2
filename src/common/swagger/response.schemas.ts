@@ -104,11 +104,12 @@ export const menuSummaryResponse: SchemaObject = {
     type: "object",
     properties: {
         id,
+        description: { type: "string" },
         name: { type: "string" },
         image: { type: "string" },
         createdAt: dateTime,
     },
-    required: ["id", "name", "image", "createdAt"],
+    required: ["id", "name", "description", "image", "createdAt"],
 };
 
 export const menuDetailResponse: SchemaObject = {

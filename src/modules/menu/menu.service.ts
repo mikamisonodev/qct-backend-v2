@@ -59,14 +59,28 @@ export class MenuService extends EventEmitter {
     public async getAllByOwner(ownerId: string) {
         return this.db.query.poiMenu.findMany({
             where: { ownerId },
-            columns: { id: true, name: true, image: true, address: true, createdAt: true },
+            columns: {
+                id: true,
+                name: true,
+                image: true,
+                address: true,
+                description: true,
+                createdAt: true,
+            },
         });
     }
 
     public async getByIdForOwner(id: string, ownerId: string) {
         return this.db.query.poiMenu.findFirst({
             where: { id, ownerId },
-            columns: { id: true, name: true, image: true, address: true, createdAt: true },
+            columns: {
+                id: true,
+                name: true,
+                image: true,
+                description: true,
+                address: true,
+                createdAt: true,
+            },
             with: { localizations: { columns: { language: true, description: true } } },
         });
     }
@@ -91,7 +105,7 @@ export class MenuService extends EventEmitter {
                 description: poiMenu.description,
             });
 
-        await this.assetService.upload(image.stream, image.mimetype, `menu/${imageHash}.png`);
+        await this.assetService.upload(image.buffer, image.mimetype, `menu/${imageHash}.png`);
 
         await this.queue.add("menu-translation", {
             description: data.description,
@@ -151,7 +165,11 @@ export class MenuService extends EventEmitter {
         const result = await this.db
             .delete(poiMenu)
             .where(and(eq(poiMenu.id, id), eq(poiMenu.ownerId, ownerId)))
-            .returning({ id: poiMenu.id });
+            .returning({ id: poiMenu.id, image: poiMenu.image });
+
+        if (result.length) {
+            await this.assetService.delete(`menu/${result[0].image}.png`);
+        }
 
         return result.at(0);
     }
