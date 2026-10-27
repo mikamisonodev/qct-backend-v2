@@ -5,6 +5,7 @@ import {
     Get,
     HttpCode,
     HttpStatus,
+    NotFoundException,
     Param,
     ParseEnumPipe,
     ParseIntPipe,
@@ -92,7 +93,13 @@ export class AdminController {
     @ApiParam({ name: "id", description: "ID của bài nộp POI" })
     @ApiOkResponse({ description: "Chi tiết bài nộp POI", schema: adminPoiResponse })
     public async getPoiSubmission(@Param("id") id: string) {
-        return this.adminService.getPoiSubmission(id);
+        const submission = await this.adminService.getPoiSubmission(id);
+
+        if (!submission) {
+            throw new NotFoundException(`POI submission with ID ${id} not found`);
+        }
+
+        return submission;
     }
 
     @Patch("/poi/submissions/:id/approve")

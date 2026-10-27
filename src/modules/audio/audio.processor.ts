@@ -2,7 +2,7 @@ import translates from "@iamtraction/google-translate";
 import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Inject, Logger } from "@nestjs/common";
 import type { Job } from "bullmq";
-import { EdgeTTS } from "edge-tts-universal";
+import { EdgeTTS } from "node-edge-tts";
 
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
@@ -25,6 +25,7 @@ type ProgressType = {
 @Processor("audio-processing", { concurrency: 3 })
 export class AudioProcessor extends WorkerHost {
     private readonly supportedLanguage = Language.enumValues;
+    private readonly logger = new Logger(AudioProcessor.name);
     private readonly voices: Record<(typeof Language.enumValues)[number], string> = {
         en: "en-US-JennyNeural",
         vi: "vi-VN-HoaiMyNeural",
@@ -50,20 +51,46 @@ export class AudioProcessor extends WorkerHost {
 
     public async process(job: Job<DataType, void, string, ProgressType>) {
         let currentProgress = 0;
+        this.logger.log(
+            `Processing audio for POI ID: ${job.data.poiId}. Current progress: ${currentProgress}%`,
+        );
 
         for (const language of this.supportedLanguage) {
+            this.logger.log(
+                `Processing audio for POI ID: ${job.data.poiId}, Language: ${language}`,
+            );
+
             try {
                 const translatedText = await this.translateText(job.data.description, language);
 
-                const tts = new EdgeTTS(translatedText, this.voices[language]);
-                const synthesized = await tts.synthesize();
+                this.logger.log(
+                    `Translated text for POI ID: ${job.data.poiId}, Language: ${language}: ${translatedText}`,
+                );
+
+                const tts = new EdgeTTS({
+                    voice: this.voices[language],
+                    saveSubtitles: false,
+                    lang: language,
+                });
+
+                this.logger.log(
+                    `Synthesized audio for POI ID: ${job.data.poiId}, Language: ${language}`,
+                );
+
+                const chunks = [];
+                const buffer = tts.streamAudio(translatedText);
+
+                for await (const chunk of buffer) {
+                    if (Buffer.isBuffer(chunk)) {
+                        chunks.push(chunk);
+                    }
+                }
 
                 const audioPath = `poi/${job.data.poiId}/${language}.mp3`;
+                await this.assetsService.upload(Buffer.concat(chunks), "audio/mpeg", audioPath);
 
-                await this.assetsService.upload(
-                    synthesized.audio.stream(),
-                    "audio/mpeg",
-                    audioPath,
+                this.logger.log(
+                    `Uploaded audio for POI ID: ${job.data.poiId}, Language: ${language} to path: ${audioPath}`,
                 );
 
                 await this.db
@@ -81,6 +108,10 @@ export class AudioProcessor extends WorkerHost {
                             audioPath,
                         },
                     });
+
+                this.logger.log(
+                    `Inserted/Updated poiLocalization for POI ID: ${job.data.poiId}, Language: ${language}`,
+                );
 
                 currentProgress += 100 / this.supportedLanguage.length;
 

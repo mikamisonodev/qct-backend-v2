@@ -208,7 +208,7 @@ export class OwnerMenuController {
     }
 
     @Roles(["poiOwner"])
-    @Sse("translation-task")
+    @Sse("event/translation")
     @ApiOperation({
         summary: "Stream trạng thái dịch thực đơn",
         description: "Kết nối SSE để theo dõi tiến trình dịch thực đơn sang các ngôn ngữ khác.",

@@ -359,7 +359,7 @@ export class OwnerPoiController {
     }
 
     @Roles(["poiOwner"])
-    @Sse("translation-task")
+    @Sse("event/translation")
     @ApiOperation({
         summary: "Stream trạng thái dịch POI",
         description:

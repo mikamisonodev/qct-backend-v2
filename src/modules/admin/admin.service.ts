@@ -56,7 +56,7 @@ export class AdminService {
     }
 
     public async getPoiSubmission(id: string) {
-        return this.db.query.poi.findFirst({
+        return this.db.query.poiSubmission.findFirst({
             where: { id },
             with: {
                 owner: {
@@ -152,20 +152,26 @@ export class AdminService {
             const [sub] = result;
 
             if (status === "approved") {
+                const { poiId } = sub;
+
+                if (!poiId) {
+                    throw new NotFoundException("POI submission is not associated with a POI");
+                }
+
                 switch (sub.action) {
                     case "activation": {
-                        await tx.update(poi).set({ isActive: true }).where(eq(poi.id, sub.poiId));
+                        await tx.update(poi).set({ isActive: true }).where(eq(poi.id, poiId));
 
                         break;
                     }
                     case "update": {
                         const poiResult = await tx.query.poi.findFirst({
-                            where: { id: sub.poiId },
+                            where: { id: poiId },
                             columns: { images: true },
                         });
 
                         if (!poiResult) {
-                            throw new NotFoundException(`POI with ID ${sub.poiId} not found`);
+                            throw new NotFoundException(`POI with ID ${poiId} not found`);
                         }
 
                         // Update the images array by adding new images and removing specified images
@@ -184,7 +190,7 @@ export class AdminService {
                                 geofenceRadius: sub.geofenceRadius ?? undefined,
                                 images: updatedImages,
                             })
-                            .where(eq(poi.id, sub.poiId));
+                            .where(eq(poi.id, poiId));
 
                         if (sub.removedImages.length > 0) {
                             await this.assetsService.deleteMany(sub.removedImages);
@@ -193,7 +199,7 @@ export class AdminService {
                         break;
                     }
                     case "delete": {
-                        await tx.delete(poi).where(eq(poi.id, sub.poiId));
+                        await tx.delete(poi).where(eq(poi.id, poiId));
 
                         break;
                     }
