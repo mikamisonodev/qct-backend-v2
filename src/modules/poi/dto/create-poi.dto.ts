@@ -19,13 +19,20 @@ export class CreatePoiDto {
     description: string;
 
     @ApiProperty({
-        description: "Tọa độ [kinh độ, vĩ độ] của địa điểm",
-        example: [106.7004, 10.7578],
-        type: [Number],
+        description: "Vĩ độ của địa điểm",
+        example: 10.7578,
     })
     @IsNotEmpty()
-    @IsNumber({}, { each: true })
-    location: [number, number];
+    @IsNumber()
+    latitude: number;
+
+    @ApiProperty({
+        description: "Kinh độ của địa điểm",
+        example: 106.7004,
+    })
+    @IsNotEmpty()
+    @IsNumber()
+    longitude: number;
 
     @ApiPropertyOptional({
         description: "Bán kính vùng địa lý quanh địa điểm (tính bằng mét)",

@@ -158,7 +158,7 @@ export class PoiService extends EventEmitter {
             .insert(poi)
             .values({
                 name: data.name,
-                location: { x: data.location[0], y: data.location[1] },
+                location: { x: data.longitude, y: data.latitude },
                 geofenceRadius: data.geofenceRadius,
                 audioPriority: data.audioPriority,
                 description: data.description,
@@ -222,7 +222,10 @@ export class PoiService extends EventEmitter {
             .update(poi)
             .set({
                 name: data.name,
-                location: data.location ? { x: data.location[0], y: data.location[1] } : undefined,
+                location:
+                    data.latitude && data.longitude
+                        ? { x: data.longitude, y: data.latitude }
+                        : undefined,
                 audioPriority: data.audioPriority,
                 geofenceRadius: data.geofenceRadius,
                 description: data.description,

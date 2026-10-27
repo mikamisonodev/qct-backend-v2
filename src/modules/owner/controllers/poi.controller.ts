@@ -191,15 +191,11 @@ export class OwnerPoiController {
                     description: "Mô tả địa điểm",
                     example: "Quán cơm tấm nổi tiếng với sườn nướng than hoa",
                 },
-                "location[0]": {
+                latitude: { type: "number", description: "Vĩ độ của địa điểm", example: 10.7578 },
+                longitude: {
                     type: "number",
-                    description: "Kinh độ (longitude)",
+                    description: "Kinh độ của địa điểm",
                     example: 106.7004,
-                },
-                "location[1]": {
-                    type: "number",
-                    description: "Vĩ độ (latitude)",
-                    example: 10.7578,
                 },
                 menuId: { type: "string", description: "ID thực đơn liên kết (tùy chọn)" },
                 geofenceRadius: {
@@ -234,7 +230,11 @@ export class OwnerPoiController {
         )
         images: Express.Multer.File[],
     ) {
-        return this.poiService.create(session.user.id, body, images);
+        const result = await this.poiService.create(session.user.id, body, images);
+
+        await this.ownerService.createPoiSubmission(session.user.id, "activation", result.id);
+
+        return result;
     }
 
     @Patch(":id")
@@ -255,8 +255,8 @@ export class OwnerPoiController {
             properties: {
                 name: { type: "string", description: "Tên địa điểm" },
                 description: { type: "string", description: "Mô tả địa điểm" },
-                "location[0]": { type: "number", description: "Kinh độ (longitude)" },
-                "location[1]": { type: "number", description: "Vĩ độ (latitude)" },
+                latitude: { type: "number", description: "Vĩ độ của địa điểm" },
+                longitude: { type: "number", description: "Kinh độ của địa điểm" },
                 menuId: { type: "string", description: "ID thực đơn liên kết" },
                 geofenceRadius: {
                     type: "number",
@@ -314,7 +314,10 @@ export class OwnerPoiController {
                 removedImages: body.removedImages,
                 name: body.name,
                 description: body.description,
-                location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
+                location:
+                    body.latitude && body.longitude
+                        ? { x: body.latitude, y: body.longitude }
+                        : undefined,
                 audioPriority: body.audioPriority,
                 geofenceRadius: body.geofenceRadius,
                 menuId: body.menuId,
