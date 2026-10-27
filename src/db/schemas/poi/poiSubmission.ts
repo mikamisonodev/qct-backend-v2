@@ -18,6 +18,7 @@ export const poiSubmission = pgTable(
         location: geometry("location", { type: "point", mode: "xy", srid: 4326 }),
         action: SubmissionAction("action").notNull(),
         audioPriority: smallint("audio_priority"),
+        geofenceRadius: smallint("geofence_radius"),
         poiId: uuid("poi_id")
             .references(() => poi.id)
             .notNull(),

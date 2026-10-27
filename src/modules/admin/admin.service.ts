@@ -147,6 +147,7 @@ export class AdminService {
                                 location: sub.location ?? undefined,
                                 menuId: sub.menuId ?? undefined,
                                 audioPriority: sub.audioPriority ?? undefined,
+                                geofenceRadius: sub.geofenceRadius ?? undefined,
                                 images: updatedImages,
                             })
                             .where(eq(poi.id, sub.poiId));

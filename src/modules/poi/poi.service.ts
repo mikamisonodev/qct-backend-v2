@@ -36,6 +36,7 @@ export class PoiService extends EventEmitter {
                 location: true,
                 createdAt: true,
                 description: true,
+                geofenceRadius: true,
             },
         });
     }
@@ -50,6 +51,7 @@ export class PoiService extends EventEmitter {
                 location: true,
                 createdAt: true,
                 description: true,
+                geofenceRadius: true,
             },
             with: {
                 localizations: {
@@ -72,6 +74,7 @@ export class PoiService extends EventEmitter {
                 location: poi.location,
                 images: poi.images,
                 createdAt: poi.createdAt,
+                geofenceRadius: poi.geofenceRadius,
                 menu: {
                     id: poiMenu.id,
                     name: poiMenu.name,
@@ -109,6 +112,7 @@ export class PoiService extends EventEmitter {
                 audioStatus: true,
                 isActive: true,
                 updatedAt: true,
+                geofenceRadius: true,
             },
         });
     }
@@ -128,6 +132,7 @@ export class PoiService extends EventEmitter {
                 audioStatus: true,
                 isActive: true,
                 updatedAt: true,
+                geofenceRadius: true,
             },
             with: {
                 localizations: {
@@ -154,6 +159,8 @@ export class PoiService extends EventEmitter {
             .values({
                 name: data.name,
                 location: { x: data.location[0], y: data.location[1] },
+                geofenceRadius: data.geofenceRadius,
+                audioPriority: data.audioPriority,
                 description: data.description,
                 menuId: data.menuId,
                 ownerId,
@@ -163,6 +170,7 @@ export class PoiService extends EventEmitter {
                 name: poi.name,
                 description: poi.description,
                 location: poi.location,
+                geofenceRadius: poi.geofenceRadius,
             });
 
         await this.audioService.processAudio(result.id, ownerId, data.description);
@@ -216,6 +224,7 @@ export class PoiService extends EventEmitter {
                 name: data.name,
                 location: data.location ? { x: data.location[0], y: data.location[1] } : undefined,
                 audioPriority: data.audioPriority,
+                geofenceRadius: data.geofenceRadius,
                 description: data.description,
                 menuId: data.menuId,
                 images: [
@@ -229,6 +238,7 @@ export class PoiService extends EventEmitter {
                 name: poi.name,
                 description: poi.description,
                 location: poi.location,
+                geofenceRadius: poi.geofenceRadius,
             });
 
         if (!result.length) return;

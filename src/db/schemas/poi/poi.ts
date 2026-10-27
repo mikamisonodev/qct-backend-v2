@@ -29,6 +29,7 @@ export const poi = pgTable(
         images: varchar("images", { length: 128 }).array().notNull().default([]),
         listenCount: integer("listen_count").notNull().default(0),
         visitCount: integer("visit_count").notNull().default(0),
+        geofenceRadius: smallint("geofence_radius").notNull().default(30),
         audioStatus: Status("audio_status").default("processing").notNull(),
         activationRequest: boolean("activation_request").default(false).notNull(),
         audioPriority: smallint("audio_priority").default(0).notNull(),

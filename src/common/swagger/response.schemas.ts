@@ -29,9 +29,10 @@ export const poiSummaryResponse: SchemaObject = {
         description: { type: "string" },
         images: { type: "array", items: { type: "string" } },
         location,
+        geofenceRadius: { type: "integer", minimum: 1 },
         createdAt: dateTime,
     },
-    required: ["id", "name", "description", "images", "location", "createdAt"],
+    required: ["id", "name", "description", "images", "location", "geofenceRadius", "createdAt"],
 };
 
 export const poiDetailResponse: SchemaObject = {
@@ -170,8 +171,9 @@ export const createdPoiResponse: SchemaObject = {
         name: { type: "string" },
         description: { type: "string" },
         location,
+        geofenceRadius: { type: "integer", minimum: 1 },
     },
-    required: ["id", "name", "description", "location"],
+    required: ["id", "name", "description", "location", "geofenceRadius"],
 };
 
 export const createdMenuResponse: SchemaObject = {
@@ -197,6 +199,7 @@ export const adminPoiSubmissionResponse: SchemaObject = {
         location,
         action: { type: "string", enum: ["activation", "update", "delete"] },
         audioPriority: { type: "integer", nullable: true },
+        geofenceRadius: { type: "integer", nullable: true, minimum: 1 },
         poiId: id,
         ownerId: { type: "string" },
         menuId: { ...id, nullable: true },
@@ -265,6 +268,7 @@ export const ownerPoiSubmissionDetailResponse: SchemaObject = {
         addedImages: { type: "array", items: { type: "string" } },
         removedImages: { type: "array", items: { type: "string" } },
         audioPriority: { type: "integer", nullable: true },
+        geofenceRadius: { type: "integer", nullable: true, minimum: 1 },
         adminNote: { type: "string", nullable: true },
         poi: {
             type: "object",
@@ -275,6 +279,7 @@ export const ownerPoiSubmissionDetailResponse: SchemaObject = {
                 createdAt: dateTime,
                 location,
                 audioPriority: { type: "integer" },
+                geofenceRadius: { type: "integer" },
                 audioStatus: { type: "string" },
                 images: { type: "array", items: { type: "string" } },
             },
@@ -285,6 +290,7 @@ export const ownerPoiSubmissionDetailResponse: SchemaObject = {
                 "createdAt",
                 "location",
                 "audioPriority",
+                "geofenceRadius",
                 "audioStatus",
                 "images",
             ],

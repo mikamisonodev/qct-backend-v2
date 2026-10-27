@@ -18,6 +18,7 @@ type CreatePoiSubmissionInput = {
     addedImages?: string[];
     removedImages?: string[];
     audioPriority?: number;
+    geofenceRadius?: number;
 };
 
 @Injectable()
@@ -83,6 +84,7 @@ export class OwnerService extends EventEmitter {
                 addedImages: true,
                 removedImages: true,
                 audioPriority: true,
+                geofenceRadius: true,
                 adminNote: true,
             },
             with: {
@@ -94,6 +96,7 @@ export class OwnerService extends EventEmitter {
                         createdAt: true,
                         location: true,
                         audioPriority: true,
+                        geofenceRadius: true,
                         audioStatus: true,
                         images: true,
                     },
@@ -137,6 +140,7 @@ export class OwnerService extends EventEmitter {
             addedImages: data.addedImages,
             removedImages: data.removedImages,
             audioPriority: data.audioPriority,
+            geofenceRadius: data.geofenceRadius,
             ownerId,
             poiId,
         });

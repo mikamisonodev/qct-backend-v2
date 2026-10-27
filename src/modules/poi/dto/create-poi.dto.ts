@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from "class-validator";
 
 export class CreatePoiDto {
     @ApiProperty({
@@ -26,6 +26,27 @@ export class CreatePoiDto {
     @IsNotEmpty()
     @IsNumber({}, { each: true })
     location: [number, number];
+
+    @ApiPropertyOptional({
+        description: "Bán kính vùng địa lý quanh địa điểm (tính bằng mét)",
+        example: 30,
+        default: 30,
+        minimum: 1,
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(1)
+    geofenceRadius?: number;
+
+    @ApiPropertyOptional({
+        description: "Mức độ ưu tiên phát âm thanh tại địa điểm (số càng cao, ưu tiên càng lớn)",
+        example: 1,
+        minimum: 0,
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    audioPriority?: number;
 
     @ApiPropertyOptional({
         description: "ID của thực đơn liên kết với địa điểm",

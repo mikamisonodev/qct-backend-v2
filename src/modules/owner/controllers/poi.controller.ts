@@ -202,6 +202,12 @@ export class OwnerPoiController {
                     example: 10.7578,
                 },
                 menuId: { type: "string", description: "ID thực đơn liên kết (tùy chọn)" },
+                geofenceRadius: {
+                    type: "number",
+                    description: "Bán kính vùng địa lý quanh địa điểm (tính bằng mét)",
+                    minimum: 1,
+                    example: 30,
+                },
                 images: {
                     type: "array",
                     items: { type: "string", format: "binary" },
@@ -252,6 +258,12 @@ export class OwnerPoiController {
                 "location[0]": { type: "number", description: "Kinh độ (longitude)" },
                 "location[1]": { type: "number", description: "Vĩ độ (latitude)" },
                 menuId: { type: "string", description: "ID thực đơn liên kết" },
+                geofenceRadius: {
+                    type: "number",
+                    description: "Bán kính vùng địa lý quanh địa điểm (tính bằng mét)",
+                    minimum: 1,
+                    example: 30,
+                },
                 audioPriority: {
                     type: "number",
                     description: "Mức ưu tiên phát âm thanh",
@@ -304,6 +316,7 @@ export class OwnerPoiController {
                 description: body.description,
                 location: body.location ? { x: body.location[0], y: body.location[1] } : undefined,
                 audioPriority: body.audioPriority,
+                geofenceRadius: body.geofenceRadius,
                 menuId: body.menuId,
             });
         } else {
