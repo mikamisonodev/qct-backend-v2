@@ -1,0 +1,1 @@
+ALTER TABLE "poi_submission" DROP CONSTRAINT "poi_submission_poi_id_poi_id_fkey", ADD CONSTRAINT "poi_submission_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id") ON DELETE CASCADE;

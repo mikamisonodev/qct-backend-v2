@@ -20,7 +20,7 @@ export const poiSubmission = pgTable(
         audioPriority: smallint("audio_priority"),
         geofenceRadius: smallint("geofence_radius"),
         poiId: uuid("poi_id")
-            .references(() => poi.id)
+            .references(() => poi.id, { onDelete: "cascade" })
             .notNull(),
         ownerId: varchar("owner_id", { length: 64 })
             .notNull()
