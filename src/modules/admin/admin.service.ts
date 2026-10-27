@@ -12,6 +12,8 @@ import {
 } from "@/db/schemas/index.js";
 import { OwnerService } from "@/modules/owner/owner.service.js";
 
+import { SubmissionStatusFilter } from "./dto/index.js";
+
 @Injectable()
 export class AdminService {
     constructor(
@@ -20,8 +22,24 @@ export class AdminService {
         private readonly ownerService: OwnerService,
     ) {}
 
-    public async getPoiSubmissions(orderBy: "asc" | "desc", limit: number, offset: number) {
+    public async getPoiSubmissions(
+        orderBy: "asc" | "desc",
+        limit: number,
+        offset: number,
+        status: SubmissionStatusFilter,
+    ) {
         return this.db.query.poiSubmission.findMany({
+            where:
+                status === SubmissionStatusFilter.ALL
+                    ? undefined
+                    : {
+                          status:
+                              status === SubmissionStatusFilter.APPROVE
+                                  ? "approved"
+                                  : status === SubmissionStatusFilter.REJECT
+                                    ? "rejected"
+                                    : "pending",
+                      },
             orderBy: { createdAt: orderBy },
             limit,
             offset,
@@ -64,8 +82,24 @@ export class AdminService {
         });
     }
 
-    public async getOwnerRegistations(orderBy: "asc" | "desc", limit: number, offset: number) {
+    public async getOwnerRegistations(
+        orderBy: "asc" | "desc",
+        limit: number,
+        offset: number,
+        status: SubmissionStatusFilter,
+    ) {
         return this.db.query.ownerRegistration.findMany({
+            where:
+                status === SubmissionStatusFilter.ALL
+                    ? undefined
+                    : {
+                          status:
+                              status === SubmissionStatusFilter.APPROVE
+                                  ? "approved"
+                                  : status === SubmissionStatusFilter.REJECT
+                                    ? "rejected"
+                                    : "pending",
+                      },
             orderBy: { createdAt: orderBy },
             limit,
             offset,

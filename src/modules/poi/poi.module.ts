@@ -1,5 +1,5 @@
 import { BullModule } from "@nestjs/bullmq";
-import { forwardRef,Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 
 import { AudioModule } from "@/modules/audio/audio.module.js";
 

@@ -1,5 +1,5 @@
 import { BullModule } from "@nestjs/bullmq";
-import { forwardRef,Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 
 import { PoiModule } from "@/modules/poi/poi.module.js";
 

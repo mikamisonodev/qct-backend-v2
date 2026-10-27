@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    ParseEnumPipe,
     ParseIntPipe,
     Patch,
     Query,
@@ -27,7 +28,7 @@ import {
 } from "@/common/swagger/response.schemas.js";
 
 import { AdminService } from "./admin.service.js";
-import { SubmissionDto } from "./dto/index.js";
+import { SubmissionDto, SubmissionStatusFilter } from "./dto/index.js";
 
 @ApiTags("Admin")
 @Roles(["admin"])
@@ -59,6 +60,12 @@ export class AdminController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
+    @ApiQuery({
+        name: "status",
+        required: false,
+        enum: SubmissionStatusFilter,
+        description: "Trạng thái lọc (mặc định: all)",
+    })
     @ApiOkResponse({
         description: "Danh sách bài nộp POI",
         schema: { type: "array", items: adminPoiSubmissionResponse },
@@ -67,8 +74,14 @@ export class AdminController {
         @Query("orderBy", new DefaultValuePipe("desc")) orderBy: "asc" | "desc",
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
         @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+        @Query(
+            "status",
+            new DefaultValuePipe(SubmissionStatusFilter.ALL),
+            new ParseEnumPipe(SubmissionStatusFilter),
+        )
+        status: SubmissionStatusFilter,
     ) {
-        return this.adminService.getPoiSubmissions(orderBy, limit, offset);
+        return this.adminService.getPoiSubmissions(orderBy, limit, offset, status);
     }
 
     @Get("/poi/submission/:id")
@@ -129,6 +142,12 @@ export class AdminController {
         type: Number,
         description: "Vị trí bắt đầu lấy kết quả (mặc định: 0)",
     })
+    @ApiQuery({
+        name: "status",
+        required: false,
+        enum: SubmissionStatusFilter,
+        description: "Trạng thái lọc (mặc định: all)",
+    })
     @ApiOkResponse({
         description: "Danh sách đăng ký chủ quán",
         schema: { type: "array", items: ownerRegistrationResponse },
@@ -137,8 +156,14 @@ export class AdminController {
         @Query("orderBy", new DefaultValuePipe("desc")) orderBy: "asc" | "desc",
         @Query("limit", ParseIntPipe, new DefaultValuePipe(10)) limit: number,
         @Query("offset", ParseIntPipe, new DefaultValuePipe(0)) offset: number,
+        @Query(
+            "status",
+            new DefaultValuePipe(SubmissionStatusFilter.ALL),
+            new ParseEnumPipe(SubmissionStatusFilter),
+        )
+        status: SubmissionStatusFilter,
     ) {
-        return this.adminService.getOwnerRegistations(orderBy, limit, offset);
+        return this.adminService.getOwnerRegistations(orderBy, limit, offset, status);
     }
 
     @Get("owner/registation/:id")

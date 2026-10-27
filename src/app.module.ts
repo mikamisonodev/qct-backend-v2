@@ -42,6 +42,9 @@ import * as modules from "@/modules/index.js";
             useValue: new ValidationPipe({
                 transform: true,
                 whitelist: true,
+                transformOptions: {
+                    enableImplicitConversion: true,
+                },
             }),
         },
     ],
