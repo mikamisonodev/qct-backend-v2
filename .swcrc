@@ -1,11 +1,7 @@
 {
     "$schema": "https://swc.rs/schema.json",
-    "minify": true,
     "exclude": [".*\\.d\\.ts$"],
     "jsc": {
-        "baseUrl": ".",
-        "minify": {
-            "compress": true
-        }
+        "baseUrl": "."
     }
 }
