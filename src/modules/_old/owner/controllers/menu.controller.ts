@@ -34,8 +34,8 @@ import {
     ownerMenuResponse,
     progressEventResponse,
 } from "@/common/swagger/response.schemas.js";
-import { CreateMenuDto, UpdateMenuDto } from "@/modules/menu/dto/index.js";
-import { MenuService } from "@/modules/menu/menu.service.js";
+import { CreateMenuDto, UpdateMenuDto } from "@/modules/_old/menu/dto/index.js";
+import { MenuService } from "@/modules/_old/menu/menu.service.js";
 
 @ApiTags("Owner - Menu")
 @Controller("owner/menu")

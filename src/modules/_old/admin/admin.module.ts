@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { OwnerModule } from "@/modules/owner/owner.module.js";
+import { OwnerModule } from "@/modules/_old/owner/owner.module.js";
 
 import { AdminController } from "./admin.controller.js";
 import { AdminService } from "./admin.service.js";

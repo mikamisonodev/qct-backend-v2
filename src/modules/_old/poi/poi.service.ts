@@ -9,7 +9,7 @@ import { fromEvent, merge } from "rxjs";
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { poi, poiMenu } from "@/db/schemas/index.js";
-import { AudioService } from "@/modules/audio/audio.service.js";
+import { AudioService } from "@/modules/_old/audio/audio.service.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 

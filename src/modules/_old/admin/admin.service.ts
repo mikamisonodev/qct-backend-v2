@@ -10,7 +10,7 @@ import {
     poiSubmission,
     user,
 } from "@/db/schemas/index.js";
-import { OwnerService } from "@/modules/owner/owner.service.js";
+import { OwnerService } from "@/modules/_old/owner/owner.service.js";
 
 import { SubmissionStatusFilter } from "./dto/index.js";
 

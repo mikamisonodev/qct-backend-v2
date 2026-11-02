@@ -1,7 +1,7 @@
 import { BullModule } from "@nestjs/bullmq";
 import { forwardRef, Module } from "@nestjs/common";
 
-import { PoiModule } from "@/modules/poi/poi.module.js";
+import { PoiModule } from "@/modules/_old/poi/poi.module.js";
 
 import { AudioController } from "./audio.controller.js";
 import * as processors from "./audio.processor.js";

@@ -8,7 +8,7 @@ import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { Language } from "@/db/schemas/enum.js";
 import { poi, poiLocalization } from "@/db/schemas/index.js";
-import { PoiService } from "@/modules/poi/poi.service.js";
+import { PoiService } from "@/modules/_old/poi/poi.service.js";
 
 type DataType = {
     poiId: string;
