@@ -1,6 +1,6 @@
 import { integer, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import { Language } from "@/db/schemas/enum.js";
+import { LanguageEnum } from "@/db/schemas/enum.js";
 
 import { poi } from "./poi.js";
 
@@ -10,7 +10,7 @@ export const poiLocalization = pgTable(
         poiId: uuid("poi_id")
             .references(() => poi.id, { onDelete: "cascade" })
             .notNull(),
-        language: Language("language").notNull(),
+        language: LanguageEnum("language").notNull(),
         listenCount: integer("listen_count").notNull().default(0),
         visitCount: integer("visit_count").notNull().default(0),
         description: varchar("description", { length: 2048 }).notNull(),

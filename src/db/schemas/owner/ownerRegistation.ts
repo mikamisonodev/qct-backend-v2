@@ -1,7 +1,7 @@
 import { index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { user } from "@/db/schemas/auth/index.js";
-import { SubmissionStatus } from "@/db/schemas/enum.js";
+import { SubmissionStatusEnum } from "@/db/schemas/enum.js";
 
 export const ownerRegistration = pgTable(
     "owner_registration",
@@ -13,7 +13,7 @@ export const ownerRegistration = pgTable(
         businessName: varchar("business_name", { length: 128 }).notNull(),
         businessAddress: varchar("business_address", { length: 512 }).notNull(),
         businessPhone: varchar("business_phone", { length: 32 }).notNull(),
-        status: SubmissionStatus("status").default("pending").notNull(),
+        status: SubmissionStatusEnum("status").default("pending").notNull(),
         adminNote: varchar("admin_note", { length: 2048 }),
         createdAt: timestamp("created_at").defaultNow().notNull(),
         updatedAt: timestamp("updated_at")

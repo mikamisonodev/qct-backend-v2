@@ -1,21 +1,11 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "35355e9c-3814-4c6c-8849-58c0d4a6702c",
+  "id": "e2f1ac81-62cc-44f9-9d5f-58b58ae8ef92",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
-    {
-      "values": [
-        "create",
-        "update",
-        "delete"
-      ],
-      "name": "action",
-      "entityType": "enums",
-      "schema": "public"
-    },
     {
       "values": [
         "vi",

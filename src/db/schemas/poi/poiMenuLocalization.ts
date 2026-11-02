@@ -1,6 +1,6 @@
 import { pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import { Language } from "@/db/schemas/enum.js";
+import { LanguageEnum } from "@/db/schemas/enum.js";
 
 import { poiMenu } from "./poiMenu.js";
 
@@ -10,7 +10,7 @@ export const poiMenuLocalization = pgTable(
         menuId: uuid("menu_id")
             .notNull()
             .references(() => poiMenu.id, { onDelete: "cascade" }),
-        language: Language("language").notNull(),
+        language: LanguageEnum("language").notNull(),
         description: varchar("description", { length: 2048 }).notNull(),
         updatedAt: timestamp("updated_at")
             .defaultNow()
