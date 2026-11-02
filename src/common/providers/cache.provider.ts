@@ -16,7 +16,7 @@ export const CacheProvider: Provider = {
         // Override the select method to always use database 0
         // Something error in better-auth cause it select to undefined and cause error.
         // TODO: Remove this override when better-auth is fixed.
-        const {select} = redis;
+        const { select } = redis;
         redis.select = () => select.call(this, 0);
         /* ------------------------------------------------------------------------------------- */
 
