@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "07f5e481-063a-4341-942f-6abf3c26e74b",
+  "id": "35355e9c-3814-4c6c-8849-58c0d4a6702c",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -957,6 +957,19 @@
       "table": "poi"
     },
     {
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "30",
+      "generated": null,
+      "identity": null,
+      "name": "geofence_radius",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi"
+    },
+    {
       "type": "status",
       "typeSchema": "public",
       "notNull": true,
@@ -1412,9 +1425,22 @@
       "table": "poi_submission"
     },
     {
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "geofence_radius",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "poi_submission"
+    },
+    {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -1897,7 +1923,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "SET NULL",
       "name": "poi_submission_poi_id_poi_id_fkey",
       "entityType": "fks",
       "schema": "public",

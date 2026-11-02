@@ -86,6 +86,7 @@ CREATE TABLE "poi" (
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
 	"listen_count" integer DEFAULT 0 NOT NULL,
 	"visit_count" integer DEFAULT 0 NOT NULL,
+	"geofence_radius" smallint DEFAULT 30 NOT NULL,
 	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
 	"activation_request" boolean DEFAULT false NOT NULL,
 	"audio_priority" smallint DEFAULT 0 NOT NULL,
@@ -135,7 +136,8 @@ CREATE TABLE "poi_submission" (
 	"location" geometry(point,4326),
 	"action" "submission_action" NOT NULL,
 	"audio_priority" smallint,
-	"poi_id" uuid NOT NULL,
+	"geofence_radius" smallint,
+	"poi_id" uuid,
 	"owner_id" varchar(64) NOT NULL,
 	"menu_id" uuid,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,
@@ -164,6 +166,6 @@ ALTER TABLE "poi" ADD CONSTRAINT "poi_menu_id_poi_menu_id_fkey" FOREIGN KEY ("me
 ALTER TABLE "poi_localization" ADD CONSTRAINT "poi_localization_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_menu" ADD CONSTRAINT "poi_menu_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_menu_localization" ADD CONSTRAINT "poi_menu_localization_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE CASCADE;--> statement-breakpoint
-ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id");--> statement-breakpoint
+ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE SET NULL;
