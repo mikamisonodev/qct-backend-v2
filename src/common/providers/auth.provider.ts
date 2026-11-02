@@ -4,7 +4,6 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin, multiSession } from "better-auth/plugins";
 import type { Redis } from "ioredis";
-import { Resend } from "resend";
 
 import { ConfigService, EmailService } from "@/common/services/index.js";
 import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
@@ -17,8 +16,6 @@ const useFactory = async (
     db: App.Database,
     cache: Redis,
 ) => {
-    const resend = new Resend(configService.get("email.resendApiKey"));
-
     const auth = betterAuth({
         plugins: [
             adminPlugin({ ac, roles: { admin, user: userRole, poiOwner } }),
@@ -32,12 +29,7 @@ const useFactory = async (
             enabled: true,
             autoSignIn: true,
             sendResetPassword: async ({ user, url }) => {
-                void resend.emails.send({
-                    to: user.email,
-                    from: configService.get("email.from"),
-                    subject: "Reset Password",
-                    text: `Click the link to reset your password: ${url}`,
-                });
+                void emailService.sendResetPasswordEmail(user.email, url);
             },
         },
     });
