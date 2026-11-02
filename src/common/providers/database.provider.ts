@@ -1,4 +1,5 @@
 import { Logger, type Provider } from "@nestjs/common";
+import { better } from "better-drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
@@ -7,7 +8,7 @@ import { ConfigService } from "@/common/services/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
 import { relations } from "@/db/relations.js";
 
-export const DatabaseProvider: Provider = {
+export const DatabaseProvider = {
     provide: DatabaseProviderKey,
     inject: [ConfigService],
     useFactory: async (configService: ConfigService) => {
@@ -25,6 +26,8 @@ export const DatabaseProvider: Provider = {
 
         Logger.log("Database migration finished.", "DatabaseMigration");
 
-        return db;
+        return better(db);
     },
-};
+} satisfies Provider;
+
+export type DatabaseProviderType = ReturnType<typeof DatabaseProvider.useFactory>;
