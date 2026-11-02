@@ -24,12 +24,15 @@ declare global {
             // Auth
             readonly BETTER_AUTH_SECRET: string;
             readonly BETTER_AUTH_URL: string;
+
+            // Admin
             readonly ADMIN_EMAIL: string;
             readonly ADMIN_PASSWORD: string;
             readonly ADMIN_NAME: string;
 
             // Email
             readonly RESEND_API_KEY: string;
+            readonly RESEND_EMAIL_FROM: string;
 
             // App
             readonly CORS_ALLOWED_ORIGINS: string;
@@ -39,6 +42,9 @@ declare global {
             readonly POSTGRES_USER: string;
             readonly POSTGRES_PASSWORD: string;
             readonly POSTGRES_DB: string;
+
+            // Redis
+            readonly REDIS_HOST: string;
 
             // RustFS
             readonly RUSTFS_HOSST: string;

@@ -10,7 +10,6 @@ import { AppController } from "@/app.controller.js";
 import { CommonModule, ExceptionsFilter } from "@/common/index.js";
 import { configuration, loggerOptions } from "@/config/index.js";
 import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
-import * as modules from "@/modules/index.js";
 
 @Module({
     imports: [
@@ -29,7 +28,6 @@ import * as modules from "@/modules/index.js";
             inject: [AuthProviderKey],
             isGlobal: true,
         }),
-        ...Object.values(modules),
     ],
     controllers: [AppController],
     providers: [

@@ -2,20 +2,28 @@ import { redisStorage } from "@better-auth/redis-storage";
 import { Logger, type Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin as adminPlugin } from "better-auth/plugins";
+import { admin as adminPlugin, multiSession } from "better-auth/plugins";
 import type { Redis } from "ioredis";
 import { Resend } from "resend";
 
-import { ConfigService } from "@/common/services/index.js";
+import { ConfigService, EmailService } from "@/common/services/index.js";
 import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
 import * as schema from "@/db/schemas/index.js";
 import { ac, admin, poiOwner, userRole } from "@/utils/permissions.js";
 
-const useFactory = async (configService: ConfigService, db: App.Database, cache: Redis) => {
+const useFactory = async (
+    configService: ConfigService,
+    emailService: EmailService,
+    db: App.Database,
+    cache: Redis,
+) => {
     const resend = new Resend(configService.get("email.resendApiKey"));
 
     const auth = betterAuth({
-        plugins: [adminPlugin({ ac, roles: { admin, user: userRole, poiOwner } })],
+        plugins: [
+            adminPlugin({ ac, roles: { admin, user: userRole, poiOwner } }),
+            multiSession({ maximumSessions: 5 }),
+        ],
         database: drizzleAdapter(db, { provider: "pg", schema }),
         secondaryStorage: redisStorage({ client: cache }),
         trustedOrigins: configService.get("allowedOrigins"),
@@ -25,8 +33,8 @@ const useFactory = async (configService: ConfigService, db: App.Database, cache:
             autoSignIn: true,
             sendResetPassword: async ({ user, url }) => {
                 void resend.emails.send({
-                    from: "support@misonomika.dev",
                     to: user.email,
+                    from: configService.get("email.from"),
                     subject: "Reset Password",
                     text: `Click the link to reset your password: ${url}`,
                 });
