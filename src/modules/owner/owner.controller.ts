@@ -10,8 +10,10 @@ import {
     ParseUUIDPipe,
     Post,
     Query,
+    Sse,
 } from "@nestjs/common";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import { fromEvent } from "rxjs";
 
 import { Role, SubmissionStatus } from "@/constants.js";
 import { MenuService } from "@/modules/menu/menu.service.js";
@@ -106,5 +108,21 @@ export class OwnerController {
             SubmissionStatus.Rejected,
             body.adminNote,
         );
+    }
+
+    @Get("notification")
+    @Roles([Role.POIOwner])
+    public async getAllNotification(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
+        @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+    ) {
+        return this.ownerService.getAllNotification(session.user.id, limit, offset);
+    }
+
+    @Sse("notification/event")
+    @Roles([Role.POIOwner])
+    public async notificationEvent(@Session() session: UserSession<App.AuthProviderValue>) {
+        return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }
 }

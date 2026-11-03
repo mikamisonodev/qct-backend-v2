@@ -1,12 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { EventEmitter } from "events";
 
 import { DatabaseProviderKey, SubmissionStatus } from "@/constants.js";
 
 import { RegistrationDto } from "./dto/index.js";
 
 @Injectable()
-export class OwnerService {
-    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {}
+export class OwnerService extends EventEmitter {
+    constructor(@Inject(DatabaseProviderKey) private readonly db: App.Database) {
+        super();
+    }
 
     public async getAllRegistration(limit: number, offset: number, ownerId?: string) {
         if (!ownerId) {
@@ -129,5 +132,31 @@ export class OwnerService {
                 adminNote: true,
             },
         });
+    }
+
+    public async getAllNotification(ownerId: string, limit: number, offset: number) {
+        return this.db.ownerNotification.findMany({
+            where: { userId: ownerId },
+            skip: offset,
+            take: limit,
+        });
+    }
+
+    public async sendNotification(
+        ownerId: string,
+        submissionId: string,
+        message: string,
+        adminNote?: string,
+    ) {
+        const notification = await this.db.ownerNotification.create({
+            data: {
+                userId: ownerId,
+                submissionId,
+                adminNote,
+                message,
+            },
+        });
+
+        this.emit(`notification:${ownerId}`, notification);
     }
 }
