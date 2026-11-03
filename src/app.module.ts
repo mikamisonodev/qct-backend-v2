@@ -11,6 +11,7 @@ import { CommonModule, ExceptionsFilter } from "@/common/index.js";
 import { configuration, loggerOptions } from "@/config/index.js";
 import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
 import { MenuModule } from "@/modules/menu/menu.module.js";
+import { OwnerModule } from "@/modules/owner/owner.module.js";
 import { PoiModule } from "@/modules/poi/poi.module.js";
 
 @Module({
@@ -32,6 +33,7 @@ import { PoiModule } from "@/modules/poi/poi.module.js";
         }),
         PoiModule,
         MenuModule,
+        OwnerModule,
     ],
     controllers: [AppController],
     providers: [

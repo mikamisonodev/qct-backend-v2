@@ -154,10 +154,21 @@ export class PoiService extends EventEmitter {
         data: UpdatePoiDto,
         images: Express.Multer.File[],
     ) {
+        const poi = await this.db.poi.findUnique({
+            where: { id, ownerId },
+            select: { images: true },
+        });
+
+        if (!poi) {
+            throw new NotFoundException();
+        }
+
         const imageHashes = await this.uploadImages(images);
+        poi.images.push(...imageHashes);
 
         if (data.removeImages) {
             await this.assetsService.deleteMany(data.removeImages.map(image => `poi/${image}`));
+            poi.images = poi.images.filter(image => !data.removeImages!.includes(image));
         }
 
         if (data.description) {
@@ -180,7 +191,7 @@ export class PoiService extends EventEmitter {
                         : undefined,
                 geofenceRadius: data.geofenceRadius,
                 audioPriority: data.audioPriority,
-                images: imageHashes.length > 0 ? imageHashes : undefined,
+                images: poi.images,
                 audioStatus: data.description ? Status.Processing : undefined,
                 activationRequest: false,
                 isActive: false,

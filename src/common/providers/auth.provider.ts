@@ -3,20 +3,22 @@ import type { Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin, multiSession } from "better-auth/plugins";
+import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { Redis } from "ioredis";
 
 import { ConfigService, EmailService } from "@/common/services/index.js";
-import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
+import { AuthProviderKey, CacheProviderKey, DrizzleProviderKey } from "@/constants.js";
+import type { relations } from "@/db/relations.js";
 import * as schema from "@/db/schemas/index.js";
 import { ac, admin, poiOwner, userRole } from "@/utils/permissions.js";
 
 export const AuthProvider = {
-    inject: [ConfigService, DatabaseProviderKey, CacheProviderKey],
+    inject: [DrizzleProviderKey, ConfigService, EmailService, CacheProviderKey],
     provide: AuthProviderKey,
     useFactory: (
+        db: NodePgDatabase<typeof relations>,
         configService: ConfigService,
         emailService: EmailService,
-        db: App.Database,
         cache: Redis,
     ) => {
         return betterAuth({

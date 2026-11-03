@@ -1,4 +1,5 @@
 export const DatabaseProviderKey = Symbol("DatabaseProvider");
+export const DrizzleProviderKey = Symbol("DrizzleProvider");
 export const AuthProviderKey = Symbol("AuthProvider");
 export const CacheProviderKey = Symbol("CacheProvider");
 

@@ -1,6 +1,11 @@
 import { Global, Module } from "@nestjs/common";
 
-import { AuthProviderKey, CacheProviderKey, DatabaseProviderKey } from "@/constants.js";
+import {
+    AuthProviderKey,
+    CacheProviderKey,
+    DatabaseProviderKey,
+    DrizzleProviderKey,
+} from "@/constants.js";
 
 import * as providers from "./providers/index.js";
 import * as services from "./services/index.js";
@@ -16,6 +21,7 @@ const providersValue = Object.values(providers);
         ...providersValue,
         AuthProviderKey,
         DatabaseProviderKey,
+        DrizzleProviderKey,
         CacheProviderKey,
     ],
 })
