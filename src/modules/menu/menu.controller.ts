@@ -104,10 +104,11 @@ export class MenuController {
     @Sse("translation")
     @Roles([Role.POIOwner])
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
+        const $active = fromEvent(this.menuService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.menuService, `task:${session.user.id}:progress`);
         const $completed = fromEvent(this.menuService, `task:${session.user.id}:completed`);
         const $failed = fromEvent(this.menuService, `task:${session.user.id}:failed`);
 
-        return merge($progress, $completed, $failed);
+        return merge($active, $progress, $completed, $failed);
     }
 }

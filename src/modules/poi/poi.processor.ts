@@ -114,6 +114,14 @@ export class PoiProcessor extends WorkerHost {
         });
     }
 
+    @OnWorkerEvent("active")
+    public onActive(job: Job<DataType, void, string, ProgressType>) {
+        this.poiService.emit(`task:${job.data.ownerId}:active`, {
+            type: "active",
+            poiId: job.data.poiId,
+        });
+    }
+
     @OnWorkerEvent("progress")
     public onProgress(job: Job<DataType, void, string, ProgressType>) {
         this.poiService.emit(`task:${job.data.ownerId}:progress`, {

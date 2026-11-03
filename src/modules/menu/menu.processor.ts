@@ -84,6 +84,14 @@ export class MenuProcessor extends WorkerHost {
         });
     }
 
+    @OnWorkerEvent("active")
+    public onActive(job: Job<DataType, void, string, ProgressType>) {
+        this.menuService.emit(`task:${job.data.ownerId}:active`, {
+            type: "active",
+            menuId: job.data.menuId,
+        });
+    }
+
     @OnWorkerEvent("progress")
     public onProgress(job: Job<DataType, void, string, ProgressType>) {
         this.menuService.emit(`task:${job.data.ownerId}:progress`, {
