@@ -112,7 +112,7 @@ export class PoiController {
         return this.poiService.delete(session.user.id, id);
     }
 
-    @Sse("translation")
+    @Sse("translation/event")
     @Roles([Role.POIOwner])
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.poiService, `task:${session.user.id}:active`);

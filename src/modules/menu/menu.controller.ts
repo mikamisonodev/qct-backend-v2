@@ -101,7 +101,7 @@ export class MenuController {
         return this.menuService.delete(session.user.id, id);
     }
 
-    @Sse("translation")
+    @Sse("translation/event")
     @Roles([Role.POIOwner])
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.menuService, `task:${session.user.id}:active`);
