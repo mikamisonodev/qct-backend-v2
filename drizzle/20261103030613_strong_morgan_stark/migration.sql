@@ -1,6 +1,5 @@
 CREATE TYPE "language" AS ENUM('vi', 'en', 'ja', 'ko', 'zh-CN');--> statement-breakpoint
-CREATE TYPE "status" AS ENUM('processing', 'completed', 'failed');--> statement-breakpoint
-CREATE TYPE "submission_action" AS ENUM('activation', 'update', 'delete');--> statement-breakpoint
+CREATE TYPE "status" AS ENUM('waiting', 'completed', 'processing', 'failed');--> statement-breakpoint
 CREATE TYPE "submission_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
 CREATE TABLE "account" (
 	"id" varchar(64) PRIMARY KEY,
@@ -83,10 +82,9 @@ CREATE TABLE "poi" (
 	"menu_id" uuid,
 	"location" geometry(point,4326) NOT NULL,
 	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
-	"listen_count" integer DEFAULT 0 NOT NULL,
 	"visit_count" integer DEFAULT 0 NOT NULL,
 	"geofence_radius" smallint DEFAULT 30 NOT NULL,
-	"audio_status" "status" DEFAULT 'processing'::"status" NOT NULL,
+	"audio_status" "status" DEFAULT 'waiting'::"status" NOT NULL,
 	"activation_request" boolean DEFAULT false NOT NULL,
 	"audio_priority" smallint DEFAULT 0 NOT NULL,
 	"is_active" boolean DEFAULT false NOT NULL,
@@ -98,7 +96,6 @@ CREATE TABLE "poi_localization" (
 	"poi_id" uuid,
 	"language" "language",
 	"listen_count" integer DEFAULT 0 NOT NULL,
-	"visit_count" integer DEFAULT 0 NOT NULL,
 	"description" varchar(2048) NOT NULL,
 	"audio_url" varchar(128) NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
@@ -111,7 +108,7 @@ CREATE TABLE "poi_menu" (
 	"image" varchar(128) NOT NULL,
 	"address" varchar(256) NOT NULL,
 	"description" varchar(512) NOT NULL,
-	"translate_status" "status" DEFAULT 'processing'::"status" NOT NULL,
+	"translate_status" "status" DEFAULT 'waiting'::"status" NOT NULL,
 	"visit_count" integer DEFAULT 0 NOT NULL,
 	"owner_id" varchar(64) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
@@ -128,17 +125,8 @@ CREATE TABLE "poi_menu_localization" (
 --> statement-breakpoint
 CREATE TABLE "poi_submission" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	"name" varchar(128),
-	"description" varchar(2048),
-	"images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
-	"removed_images" varchar(128)[] DEFAULT '{}'::varchar(128)[] NOT NULL,
-	"location" geometry(point,4326),
-	"action" "submission_action" NOT NULL,
-	"audio_priority" smallint,
-	"geofence_radius" smallint,
 	"poi_id" uuid,
 	"owner_id" varchar(64) NOT NULL,
-	"menu_id" uuid,
 	"status" "submission_status" DEFAULT 'pending'::"submission_status" NOT NULL,
 	"admin_note" varchar(2048),
 	"created_at" timestamp DEFAULT now() NOT NULL
@@ -166,5 +154,4 @@ ALTER TABLE "poi_localization" ADD CONSTRAINT "poi_localization_poi_id_poi_id_fk
 ALTER TABLE "poi_menu" ADD CONSTRAINT "poi_menu_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_menu_localization" ADD CONSTRAINT "poi_menu_localization_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_poi_id_poi_id_fkey" FOREIGN KEY ("poi_id") REFERENCES "poi"("id") ON DELETE SET NULL;--> statement-breakpoint
-ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
-ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_menu_id_poi_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "poi_menu"("id") ON DELETE SET NULL;
+ALTER TABLE "poi_submission" ADD CONSTRAINT "poi_submission_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;

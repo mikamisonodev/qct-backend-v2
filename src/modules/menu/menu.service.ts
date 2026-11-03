@@ -1,0 +1,160 @@
+import { InjectQueue } from "@nestjs/bullmq";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Queue } from "bullmq";
+import { createHash } from "crypto";
+import { EventEmitter } from "events";
+
+import { AssetsService } from "@/common/index.js";
+import { DatabaseProviderKey } from "@/constants.js";
+
+import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
+
+@Injectable()
+export class MenuService extends EventEmitter {
+    constructor(
+        @Inject(DatabaseProviderKey) private readonly db: App.Database,
+        @InjectQueue("menu-translation") private readonly queue: Queue,
+        private readonly assetsService: AssetsService,
+    ) {
+        super({ captureRejections: true });
+    }
+
+    public async getAll(take: number, skip: number, ownerId?: string) {
+        return this.db.poiMenu.findMany({
+            where: { ownerId },
+            take,
+            skip,
+            select: {
+                id: true,
+                name: true,
+                address: true,
+                translateStatus: !!ownerId,
+                image: true,
+                visitCount: true,
+                createdAt: !!ownerId,
+                updatedAt: !!ownerId,
+            },
+        });
+    }
+
+    public async getById(id: string, ownerId?: string) {
+        return this.db.poiMenu.findFirst({
+            where: { id, ownerId },
+            select: {
+                id: true,
+                name: true,
+                address: true,
+                translateStatus: !!ownerId,
+                image: true,
+                visitCount: true,
+                createdAt: !!ownerId,
+                updatedAt: !!ownerId,
+                localizations: {
+                    select: {
+                        language: true,
+                        description: true,
+                    },
+                },
+                pois: {
+                    select: {
+                        id: true,
+                        name: true,
+                        listenCount: true,
+                        visitCount: true,
+                    },
+                },
+            },
+        });
+    }
+
+    public async create(ownerId: string, data: CreateMenuDto, image?: Express.Multer.File) {
+        let imageHash: string | undefined;
+
+        if (image) {
+            imageHash = createHash("sha256").update(image.buffer).digest("hex");
+
+            await this.assetsService.upload(image.buffer, image.mimetype, `menu/${imageHash}`);
+        }
+
+        const result = await this.db.poiMenu.create({
+            data: {
+                ownerId,
+                name: data.name,
+                address: data.address,
+                description: data.description,
+                image: imageHash,
+                pois: {
+                    connect: [],
+                },
+            },
+        });
+
+        await this.queue.add("menu-translation", {
+            description: result.description,
+            menuId: result.id,
+            ownerId,
+        });
+
+        return result;
+    }
+
+    public async update(
+        id: string,
+        ownerId: string,
+        image?: Express.Multer.File,
+        data: UpdateMenuDto = {},
+    ) {
+        let imageHash: string | undefined;
+
+        if (image) {
+            imageHash = createHash("sha256").update(image.buffer).digest("hex");
+
+            const existingMenu = await this.db.poiMenu.findUnique({
+                where: { id, ownerId },
+                select: { image: true },
+            });
+
+            if (!existingMenu) {
+                throw new NotFoundException();
+            }
+
+            if (existingMenu.image) {
+                await this.assetsService.delete(`menu/${existingMenu.image}`);
+            }
+
+            await this.assetsService.upload(image.buffer, image.mimetype, `menu/${imageHash}`);
+        }
+
+        if (data.description) {
+            await this.queue.add("menu-translation", {
+                description: data.description,
+                menuId: id,
+                ownerId,
+            });
+        }
+
+        return this.db.poiMenu.update({
+            where: { id, ownerId },
+            data: {
+                name: data.name,
+                address: data.address,
+                description: data.description,
+                image: imageHash,
+            },
+        });
+    }
+
+    public async delete(id: string, ownerId: string) {
+        const poi = await this.db.poiMenu.delete({ where: { id, ownerId } });
+
+        if (!poi) {
+            throw new NotFoundException();
+        }
+
+        if (poi.image) {
+            await this.assetsService.delete(`menu/${poi.image}`);
+        }
+
+        return poi;
+    }
+}

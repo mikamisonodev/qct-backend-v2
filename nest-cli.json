@@ -6,6 +6,7 @@
         "tsConfigPath": "tsconfig.build.json",
         "plugins": ["@nestjs/swagger"],
         "deleteOutDir": true,
+        "typeCheck": false,
         "builder": "swc"
     }
 }

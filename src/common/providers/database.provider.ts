@@ -30,4 +30,4 @@ export const DatabaseProvider = {
     },
 } satisfies Provider;
 
-export type DatabaseProviderType = ReturnType<typeof DatabaseProvider.useFactory>;
+export type DatabaseProviderType = Awaited<ReturnType<typeof DatabaseProvider.useFactory>>;

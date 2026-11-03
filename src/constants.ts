@@ -2,9 +2,16 @@ export const DatabaseProviderKey = Symbol("DatabaseProvider");
 export const AuthProviderKey = Symbol("AuthProvider");
 export const CacheProviderKey = Symbol("CacheProvider");
 
+export enum Role {
+    Admin = "admin",
+    POIOwner = "poiOwner",
+    User = "user",
+}
+
 export enum Status {
     Processing = "processing",
     Completed = "completed",
+    Waiting = "waiting",
     Failed = "failed",
 }
 
@@ -25,5 +32,4 @@ export enum SubmissionStatus {
 export enum SubmissionAction {
     Activation = "activation",
     Update = "update",
-    Delete = "delete",
 }

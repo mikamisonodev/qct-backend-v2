@@ -10,6 +10,8 @@ import { AppController } from "@/app.controller.js";
 import { CommonModule, ExceptionsFilter } from "@/common/index.js";
 import { configuration, loggerOptions } from "@/config/index.js";
 import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
+import { MenuModule } from "@/modules/menu/menu.module.js";
+import { PoiModule } from "@/modules/poi/poi.module.js";
 
 @Module({
     imports: [
@@ -28,6 +30,8 @@ import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
             inject: [AuthProviderKey],
             isGlobal: true,
         }),
+        PoiModule,
+        MenuModule,
     ],
     controllers: [AppController],
     providers: [

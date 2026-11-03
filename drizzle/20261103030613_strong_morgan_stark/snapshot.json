@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "e2f1ac81-62cc-44f9-9d5f-58b58ae8ef92",
+  "id": "fbfae9ee-67ce-40f9-9bb6-157feb91f59f",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -20,21 +20,12 @@
     },
     {
       "values": [
-        "processing",
+        "waiting",
         "completed",
+        "processing",
         "failed"
       ],
       "name": "status",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "values": [
-        "activation",
-        "update",
-        "delete"
-      ],
-      "name": "submission_action",
       "entityType": "enums",
       "schema": "public"
     },
@@ -928,19 +919,6 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "listen_count",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
       "name": "visit_count",
       "entityType": "columns",
       "schema": "public",
@@ -964,7 +942,7 @@
       "typeSchema": "public",
       "notNull": true,
       "dimensions": 0,
-      "default": "'processing'",
+      "default": "'waiting'",
       "generated": null,
       "identity": null,
       "name": "audio_status",
@@ -1072,19 +1050,6 @@
       "generated": null,
       "identity": null,
       "name": "listen_count",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_localization"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "visit_count",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_localization"
@@ -1198,7 +1163,7 @@
       "typeSchema": "public",
       "notNull": true,
       "dimensions": 0,
-      "default": "'processing'",
+      "default": "'waiting'",
       "generated": null,
       "identity": null,
       "name": "translate_status",
@@ -1324,110 +1289,6 @@
       "table": "poi_submission"
     },
     {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "varchar(2048)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "'{}'",
-      "generated": null,
-      "identity": null,
-      "name": "images",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "'{}'",
-      "generated": null,
-      "identity": null,
-      "name": "removed_images",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "geometry(point,4326)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "location",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "submission_action",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "action",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "audio_priority",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "geofence_radius",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -1449,19 +1310,6 @@
       "generated": null,
       "identity": null,
       "name": "owner_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "menu_id",
       "entityType": "columns",
       "schema": "public",
       "table": "poi_submission"
@@ -1932,23 +1780,6 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "poi_submission_owner_id_user_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "poi_submission"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "menu_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "poi_menu",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "SET NULL",
-      "name": "poi_submission_menu_id_poi_menu_id_fkey",
       "entityType": "fks",
       "schema": "public",
       "table": "poi_submission"

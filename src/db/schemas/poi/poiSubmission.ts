@@ -1,30 +1,20 @@
-import { geometry, index, pgTable, smallint, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
+import { SubmissionStatus } from "@/constants.js";
 import { user } from "@/db/schemas/auth/index.js";
-import { SubmissionActionEnum, SubmissionStatusEnum } from "@/db/schemas/enum.js";
+import { SubmissionStatusEnum } from "@/db/schemas/enum.js";
 
 import { poi } from "./poi.js";
-import { poiMenu } from "./poiMenu.js";
 
 export const poiSubmission = pgTable(
     "poi_submission",
     {
         id: uuid("id").primaryKey().defaultRandom(),
-
-        name: varchar("name", { length: 128 }),
-        description: varchar("description", { length: 2048 }),
-        addedImages: varchar("images", { length: 128 }).array().notNull().default([]),
-        removedImages: varchar("removed_images", { length: 128 }).array().notNull().default([]),
-        location: geometry("location", { type: "point", mode: "xy", srid: 4326 }),
-        action: SubmissionActionEnum("action").notNull(),
-        audioPriority: smallint("audio_priority"),
-        geofenceRadius: smallint("geofence_radius"),
         poiId: uuid("poi_id").references(() => poi.id, { onDelete: "set null" }),
         ownerId: varchar("owner_id", { length: 64 })
             .notNull()
             .references(() => user.id, { onDelete: "cascade" }),
-        menuId: uuid("menu_id").references(() => poiMenu.id, { onDelete: "set null" }),
-        status: SubmissionStatusEnum("status").default("pending").notNull(),
+        status: SubmissionStatusEnum("status").default(SubmissionStatus.Pending).notNull(),
         adminNote: varchar("admin_note", { length: 2048 }),
         createdAt: timestamp("created_at").defaultNow().notNull(),
     },

@@ -1,10 +1,24 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 
-export const StatusEnum = pgEnum("status", ["processing", "completed", "failed"]);
-export const LanguageEnum = pgEnum("language", ["vi", "en", "ja", "ko", "zh-CN"]);
-export const SubmissionActionEnum = pgEnum("submission_action", ["activation", "update", "delete"]);
+import { Language, Status, SubmissionStatus } from "@/constants.js";
+
+export const StatusEnum = pgEnum("status", [
+    Status.Waiting,
+    Status.Completed,
+    Status.Processing,
+    Status.Failed,
+]);
+
+export const LanguageEnum = pgEnum("language", [
+    Language.Vietnamese,
+    Language.English,
+    Language.Japanese,
+    Language.Korean,
+    Language.Chinese,
+]);
+
 export const SubmissionStatusEnum = pgEnum("submission_status", [
-    "pending",
-    "approved",
-    "rejected",
+    SubmissionStatus.Pending,
+    SubmissionStatus.Approved,
+    SubmissionStatus.Rejected,
 ]);

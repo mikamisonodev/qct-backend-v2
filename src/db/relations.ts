@@ -39,7 +39,6 @@ export const relations = defineRelations(schemas, t => ({
         poiMenu: t.one.poiMenu({ from: t.poiMenuLocalization.menuId, to: t.poiMenu.id }),
     },
     poiSubmission: {
-        menu: t.one.poiMenu({ from: t.poiSubmission.menuId, to: t.poiMenu.id }),
         owner: t.one.user({ from: t.poiSubmission.ownerId, to: t.user.id }),
         poi: t.one.poi({ from: t.poiSubmission.poiId, to: t.poi.id }),
         notifications: t.many.ownerNotification({
