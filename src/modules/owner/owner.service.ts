@@ -18,13 +18,12 @@ export class OwnerService extends EventEmitter {
                 skip: offset,
                 select: {
                     id: true,
-                    userId: true,
-                    createdAt: true,
                     status: true,
                     businessAddress: true,
                     businessName: true,
                     businessPhone: true,
                     adminNote: true,
+                    createdAt: true,
                     owner: {
                         select: {
                             id: true,
@@ -41,13 +40,12 @@ export class OwnerService extends EventEmitter {
                 take: limit,
                 select: {
                     id: true,
-                    userId: true,
-                    createdAt: true,
                     status: true,
                     businessAddress: true,
                     businessName: true,
                     businessPhone: true,
                     adminNote: true,
+                    createdAt: true,
                 },
             });
         }
@@ -59,12 +57,12 @@ export class OwnerService extends EventEmitter {
                 where: { id },
                 select: {
                     id: true,
-                    createdAt: true,
                     status: true,
                     businessAddress: true,
                     businessName: true,
                     businessPhone: true,
                     adminNote: true,
+                    createdAt: true,
                     owner: {
                         select: {
                             id: true,
@@ -79,12 +77,12 @@ export class OwnerService extends EventEmitter {
                 where: { id, userId: ownerId },
                 select: {
                     id: true,
-                    createdAt: true,
                     status: true,
                     businessAddress: true,
                     businessName: true,
                     businessPhone: true,
                     adminNote: true,
+                    createdAt: true,
                 },
             });
         }
@@ -100,12 +98,12 @@ export class OwnerService extends EventEmitter {
             },
             select: {
                 id: true,
-                createdAt: true,
                 status: true,
                 businessAddress: true,
                 businessName: true,
                 businessPhone: true,
                 adminNote: true,
+                createdAt: true,
             },
         });
     }
@@ -120,12 +118,12 @@ export class OwnerService extends EventEmitter {
             data: { status, adminNote },
             select: {
                 id: true,
-                createdAt: true,
                 status: true,
                 businessAddress: true,
                 businessName: true,
                 businessPhone: true,
                 adminNote: true,
+                createdAt: true,
             },
         });
     }
@@ -137,11 +135,11 @@ export class OwnerService extends EventEmitter {
             take: limit,
             select: {
                 id: true,
-                createdAt: true,
                 message: true,
                 adminNote: true,
                 submissionId: true,
                 isRead: true,
+                createdAt: true,
             },
         });
     }
@@ -161,11 +159,11 @@ export class OwnerService extends EventEmitter {
             },
             select: {
                 id: true,
-                createdAt: true,
                 message: true,
                 adminNote: true,
                 submissionId: true,
                 isRead: true,
+                createdAt: true,
             },
         });
 
