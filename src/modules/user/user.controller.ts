@@ -3,6 +3,8 @@ import {
     Controller,
     Delete,
     Get,
+    HttpCode,
+    HttpStatus,
     ParseFilePipeBuilder,
     Patch,
     UploadedFile,
@@ -42,11 +44,12 @@ export class UserController {
     }
 
     @Delete("@me/avatar")
+    @HttpCode(HttpStatus.NO_CONTENT)
     public async deleteCurrentUserAvatar(@Session() session: UserSession<App.AuthProviderValue>) {
         if (!session.user.image) {
             throw new BadRequestException("User does not have an avatar to delete.");
         }
 
-        await this.userService.deleteCurrentUserAvatar(session.user.id, session.user.image);
+        return this.userService.deleteCurrentUserAvatar(session.user.id, session.user.image);
     }
 }
