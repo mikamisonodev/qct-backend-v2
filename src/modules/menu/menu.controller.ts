@@ -18,20 +18,38 @@ import {
     UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import {
+    ApiBody,
+    ApiConsumes,
+    ApiCookieAuth,
+    ApiOkResponse,
+    ApiOperation,
+    ApiParam,
+    ApiQuery,
+    ApiResponse,
+    ApiTags,
+    getSchemaPath,
+} from "@nestjs/swagger";
 import { AllowAnonymous, Roles, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent, merge } from "rxjs";
 
+import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
 import { Role } from "@/constants.js";
 
 import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 import { MenuService } from "./menu.service.js";
 
 @Controller("menu")
+@ApiTags("Menu")
 export class MenuController {
     constructor(private readonly menuService: MenuService) {}
 
     @Get()
     @AllowAnonymous()
+    @ApiOperation({ summary: "List menus" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
+    @ApiOkResponse({ type: [MenuResponseDto] })
     public getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
@@ -41,6 +59,10 @@ export class MenuController {
 
     @Get(":id")
     @AllowAnonymous()
+    @ApiOperation({ summary: "Get a menu" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: MenuDetailResponseDto })
+    @ApiResponse({ status: 404, description: "Menu not found" })
     public async getById(@Param("id", ParseUUIDPipe) id: string) {
         const result = await this.menuService.getById(id);
 
@@ -53,6 +75,18 @@ export class MenuController {
 
     @Post()
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Create a menu" })
+    @ApiConsumes("multipart/form-data")
+    @ApiBody({
+        schema: {
+            allOf: [
+                { $ref: getSchemaPath(CreateMenuDto) },
+                { type: "object", properties: { image: { type: "string", format: "binary" } } },
+            ],
+        },
+    })
+    @ApiOkResponse({ type: MenuResponseDto })
     @UseInterceptors(FileInterceptor("image"))
     public create(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -70,6 +104,20 @@ export class MenuController {
 
     @Patch(":id")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Update a menu" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiConsumes("multipart/form-data")
+    @ApiBody({
+        schema: {
+            allOf: [
+                { $ref: getSchemaPath(UpdateMenuDto) },
+                { type: "object", properties: { image: { type: "string", format: "binary" } } },
+            ],
+        },
+    })
+    @ApiOkResponse({ type: MenuResponseDto })
+    @ApiResponse({ status: 404, description: "Menu not found" })
     @UseInterceptors(FileInterceptor("image"))
     public async update(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -94,6 +142,10 @@ export class MenuController {
 
     @Delete(":id")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Delete a menu" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: MenuResponseDto })
     public async delete(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -103,6 +155,9 @@ export class MenuController {
 
     @Sse("translation/event")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Stream menu translation progress" })
+    @ApiResponse({ status: 200, description: "Server-sent translation events" })
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.menuService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.menuService, `task:${session.user.id}:progress`);

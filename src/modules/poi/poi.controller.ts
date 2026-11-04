@@ -19,20 +19,38 @@ import {
     UseInterceptors,
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
+import {
+    ApiBody,
+    ApiConsumes,
+    ApiCookieAuth,
+    ApiOkResponse,
+    ApiOperation,
+    ApiParam,
+    ApiQuery,
+    ApiResponse,
+    ApiTags,
+    getSchemaPath,
+} from "@nestjs/swagger";
 import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent, merge } from "rxjs";
 
+import { PoiDetailResponseDto, PoiResponseDto } from "@/common/swagger.js";
 import { Role } from "@/constants.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 import { PoiService } from "./poi.service.js";
 
 @Controller("poi")
+@ApiTags("POI")
 export class PoiController {
     constructor(private readonly poiService: PoiService) {}
 
     @Get()
     @AllowAnonymous()
+    @ApiOperation({ summary: "List active points of interest" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
+    @ApiOkResponse({ type: [PoiResponseDto] })
     public async getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
@@ -42,6 +60,10 @@ export class PoiController {
 
     @Get(":id")
     @AllowAnonymous()
+    @ApiOperation({ summary: "Get an active point of interest" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: PoiDetailResponseDto })
+    @ApiResponse({ status: 404, description: "POI not found" })
     public async getById(@Param("id", ParseUUIDPipe) id: string) {
         const result = await this.poiService.getById(id, true);
 
@@ -54,6 +76,23 @@ export class PoiController {
 
     @Post()
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Create a point of interest" })
+    @ApiConsumes("multipart/form-data")
+    @ApiBody({
+        schema: {
+            allOf: [
+                { $ref: getSchemaPath(CreatePoiDto) },
+                {
+                    type: "object",
+                    properties: {
+                        image: { type: "array", items: { type: "string", format: "binary" } },
+                    },
+                },
+            ],
+        },
+    })
+    @ApiOkResponse({ type: PoiResponseDto })
     @UseInterceptors(FilesInterceptor("image", 10))
     public async create(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -71,6 +110,12 @@ export class PoiController {
 
     @Post(":id/activation-request")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Request POI activation" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({
+        schema: { type: "object", properties: { id: { type: "string", format: "uuid" } } },
+    })
     @HttpCode(HttpStatus.OK)
     public async activationRequest(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -81,6 +126,25 @@ export class PoiController {
 
     @Patch(":id")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Update a point of interest" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiConsumes("multipart/form-data")
+    @ApiBody({
+        schema: {
+            allOf: [
+                { $ref: getSchemaPath(UpdatePoiDto) },
+                {
+                    type: "object",
+                    properties: {
+                        image: { type: "array", items: { type: "string", format: "binary" } },
+                    },
+                },
+            ],
+        },
+    })
+    @ApiOkResponse({ type: PoiResponseDto })
+    @ApiResponse({ status: 404, description: "POI not found" })
     @UseInterceptors(FilesInterceptor("image", 10))
     public async update(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -105,6 +169,10 @@ export class PoiController {
 
     @Delete(":id")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Delete a point of interest" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: PoiResponseDto })
     public async delete(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -114,6 +182,9 @@ export class PoiController {
 
     @Sse("translation/event")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Stream POI translation progress" })
+    @ApiResponse({ status: 200, description: "Server-sent translation events" })
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.poiService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.poiService, `task:${session.user.id}:progress`);

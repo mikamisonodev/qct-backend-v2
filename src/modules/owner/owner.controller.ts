@@ -15,9 +15,26 @@ import {
     Query,
     Sse,
 } from "@nestjs/common";
+import {
+    ApiCookieAuth,
+    ApiOkResponse,
+    ApiOperation,
+    ApiParam,
+    ApiQuery,
+    ApiResponse,
+    ApiTags,
+} from "@nestjs/swagger";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent } from "rxjs";
 
+import {
+    AdminRegistrationResponseDto,
+    CountResponseDto,
+    MenuResponseDto,
+    NotificationResponseDto,
+    PoiResponseDto,
+    RegistrationResponseDto,
+} from "@/common/swagger.js";
 import { Role, SubmissionStatus } from "@/constants.js";
 import { MenuService } from "@/modules/menu/menu.service.js";
 import { PoiService } from "@/modules/poi/poi.service.js";
@@ -26,6 +43,7 @@ import { AdminNoteDto, RegistrationDto } from "./dto/index.js";
 import { OwnerService } from "./owner.service.js";
 
 @Controller("owner")
+@ApiTags("Owner")
 export class OwnerController {
     constructor(
         private readonly ownerService: OwnerService,
@@ -35,6 +53,11 @@ export class OwnerController {
 
     @Get("poi")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "List the current owner's POIs" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0 })
+    @ApiOkResponse({ type: [PoiResponseDto] })
     public async getAllPoi(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -45,6 +68,11 @@ export class OwnerController {
 
     @Get("menu")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "List the current owner's menus" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0 })
+    @ApiOkResponse({ type: [MenuResponseDto] })
     public async getAllMenu(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -54,6 +82,12 @@ export class OwnerController {
     }
 
     @Get("registration")
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "List owner registrations" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0 })
+    @ApiQuery({ name: "status", enum: SubmissionStatus, required: false })
+    @ApiOkResponse({ type: [AdminRegistrationResponseDto] })
     public async getAllRegistration(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -74,6 +108,11 @@ export class OwnerController {
     }
 
     @Get("registration/:id")
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Get an owner registration" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: RegistrationResponseDto })
+    @ApiResponse({ status: 404, description: "Registration not found" })
     public async getRegistrationById(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -85,6 +124,9 @@ export class OwnerController {
     }
 
     @Post("registration")
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Create an owner registration" })
+    @ApiOkResponse({ type: RegistrationResponseDto })
     public async createRegistration(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Body() body: RegistrationDto,
@@ -94,6 +136,10 @@ export class OwnerController {
 
     @Post("registration/:id/approve")
     @Roles([Role.Admin])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Approve an owner registration" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: RegistrationResponseDto })
     @HttpCode(HttpStatus.OK)
     public async approveregistration(
         @Param("id", ParseUUIDPipe) id: string,
@@ -108,6 +154,10 @@ export class OwnerController {
 
     @Post("registration/:id/reject")
     @Roles([Role.Admin])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Reject an owner registration" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: RegistrationResponseDto })
     @HttpCode(HttpStatus.OK)
     public async rejectregistration(
         @Param("id", ParseUUIDPipe) id: string,
@@ -122,6 +172,11 @@ export class OwnerController {
 
     @Get("notification")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "List owner notifications" })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0 })
+    @ApiOkResponse({ type: [NotificationResponseDto] })
     public async getAllNotification(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -132,6 +187,9 @@ export class OwnerController {
 
     @Patch("notification/all-read")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Mark all notifications as read" })
+    @ApiOkResponse({ type: CountResponseDto })
     public async markAllNotificationAsRead(@Session() session: UserSession<App.AuthProviderValue>) {
         const result = await this.ownerService.markAllNotificationAsRead(session.user.id);
 
@@ -140,6 +198,10 @@ export class OwnerController {
 
     @Patch("notification/:id/read")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Mark one notification as read" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: NotificationResponseDto })
     public async markNotificationAsRead(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -155,6 +217,9 @@ export class OwnerController {
 
     @Sse("notification/event")
     @Roles([Role.POIOwner])
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({ summary: "Stream owner notifications" })
+    @ApiResponse({ status: 200, description: "Server-sent notification events" })
     public async notificationEvent(@Session() session: UserSession<App.AuthProviderValue>) {
         return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }

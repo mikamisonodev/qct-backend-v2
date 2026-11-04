@@ -4,6 +4,14 @@ import { apiReference } from "@scalar/nestjs-api-reference";
 import compression from "compression";
 import helmet from "helmet";
 
+import { HealthResponseDto, UserResponseDto } from "@/common/swagger.js";
+import { CreateMenuDto } from "@/modules/menu/dto/create-menu.dto.js";
+import { UpdateMenuDto } from "@/modules/menu/dto/update-menu.dto.js";
+import { AdminNoteDto } from "@/modules/owner/dto/admin-note.dto.js";
+import { RegistrationDto } from "@/modules/owner/dto/registration.dto.js";
+import { CreatePoiDto } from "@/modules/poi/dto/create-poi.dto.js";
+import { UpdatePoiDto } from "@/modules/poi/dto/update-poi.dto.js";
+
 const middleware = (app: NestExpressApplication) => {
     app.use(compression());
 
@@ -11,12 +19,42 @@ const middleware = (app: NestExpressApplication) => {
         .setTitle("Hệ thống du lịch ẩm thực Quận 4")
         .setDescription("API Reference cho hệ thống du lịch ẩm thực Quận 4")
         .setVersion("1.0")
+        .addCookieAuth("better-auth.session_token", {
+            type: "apiKey",
+            in: "cookie",
+            name: "better-auth.session_token",
+            description: "Session cookie issued by Better Auth.",
+        })
+        .addTag("System")
+        .addTag("User")
+        .addTag("POI")
+        .addTag("Menu")
+        .addTag("Owner")
+        .addTag("Submissions")
         .build();
+
+    const document = SwaggerModule.createDocument(app, config, {
+        deepScanRoutes: true,
+        extraModels: [
+            HealthResponseDto,
+            UserResponseDto,
+            CreatePoiDto,
+            UpdatePoiDto,
+            CreateMenuDto,
+            UpdateMenuDto,
+            RegistrationDto,
+            AdminNoteDto,
+        ],
+    });
+
+    SwaggerModule.setup("/swagger", app, document, {
+        swaggerOptions: { persistAuthorization: true },
+    });
 
     app.use(
         "/_swagger",
         apiReference({
-            content: SwaggerModule.createDocument(app, config, { deepScanRoutes: true }),
+            content: document,
             theme: "elysiajs",
             darkMode: true,
         }),
