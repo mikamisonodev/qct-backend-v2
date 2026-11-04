@@ -14,6 +14,7 @@ import { MenuModule } from "@/modules/menu/menu.module.js";
 import { OwnerModule } from "@/modules/owner/owner.module.js";
 import { PoiModule } from "@/modules/poi/poi.module.js";
 import { PoiSubmissionModule } from "@/modules/poiSubmission/poiSubmission.module.js";
+import { UserModule } from "@/modules/user/user.module.js";
 
 @Module({
     imports: [
@@ -32,6 +33,7 @@ import { PoiSubmissionModule } from "@/modules/poiSubmission/poiSubmission.modul
             inject: [AuthProviderKey],
             isGlobal: true,
         }),
+        UserModule,
         PoiModule,
         MenuModule,
         OwnerModule,

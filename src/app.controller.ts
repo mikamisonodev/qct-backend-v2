@@ -1,5 +1,5 @@
 import { Controller, Get } from "@nestjs/common";
-import { AllowAnonymous, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 
 @Controller()
 export class AppController {
@@ -9,10 +9,5 @@ export class AppController {
     @Get("/health")
     public healthCheck() {
         return { status: "ok", uptime: Date.now() - this.startupTimestamp };
-    }
-
-    @Get("user/@me")
-    public getCurrentUser(@Session() session: UserSession<App.AuthProviderValue>) {
-        return session.user;
     }
 }
