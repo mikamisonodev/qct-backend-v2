@@ -72,6 +72,13 @@ export class MenuProcessor extends WorkerHost {
             } catch (error) {
                 Logger.error("Error while processing translation: ", error);
 
+                await this.db.poiMenu.update({
+                    where: { id: job.data.menuId },
+                    data: {
+                        translateStatus: Status.Failed,
+                    },
+                });
+
                 throw error;
             }
         }
