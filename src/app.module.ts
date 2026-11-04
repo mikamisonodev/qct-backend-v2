@@ -13,6 +13,7 @@ import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
 import { MenuModule } from "@/modules/menu/menu.module.js";
 import { OwnerModule } from "@/modules/owner/owner.module.js";
 import { PoiModule } from "@/modules/poi/poi.module.js";
+import { PoiSubmissionModule } from "@/modules/poiSubmission/poiSubmission.module.js";
 
 @Module({
     imports: [
@@ -34,6 +35,7 @@ import { PoiModule } from "@/modules/poi/poi.module.js";
         PoiModule,
         MenuModule,
         OwnerModule,
+        PoiSubmissionModule,
     ],
     controllers: [AppController],
     providers: [
