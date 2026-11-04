@@ -17,6 +17,7 @@ declare global {
     namespace NodeJS {
         interface ProcessEnv {
             readonly NODE_ENV: "development" | "production" | "test";
+            readonly MIGRATION_ON_START: "true" | "false";
             readonly PORT: string;
 
             // Auth

@@ -14,16 +14,18 @@ export const DrizzleProvider = {
         const client = new Pool({ connectionString: configService.get("database.url") });
         const db = drizzle({ client, relations });
 
-        Logger.log("Database migration started.", "DatabaseMigration");
+        if (configService.get("database.migrationOnStart")) {
+            Logger.log("Database migration started.", "DatabaseMigration");
 
-        try {
-            await migrate(db, { migrationsFolder: "./drizzle" });
-            Logger.log("Database migration completed successfully.", "DatabaseMigration");
-        } catch (error) {
-            Logger.error(`Database migration failed`, error);
+            try {
+                await migrate(db, { migrationsFolder: "./drizzle" });
+                Logger.log("Database migration completed successfully.", "DatabaseMigration");
+            } catch (error) {
+                Logger.error(`Database migration failed`, error);
+            }
+
+            Logger.log("Database migration finished.", "DatabaseMigration");
         }
-
-        Logger.log("Database migration finished.", "DatabaseMigration");
 
         return db;
     },

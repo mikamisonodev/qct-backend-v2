@@ -6,6 +6,7 @@ services:
         container_name: backend
         restart: unless-stopped
         environment:
+            MIGRATION_ON_START: true
             ADMIN_EMAIL: ${ADMIN_EMAIL}
             ADMIN_PASSWORD: ${ADMIN_PASSWORD}
             ADMIN_NAME: ${ADMIN_NAME}
