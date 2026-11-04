@@ -33,6 +33,7 @@ export const AuthProvider = {
             emailAndPassword: {
                 enabled: true,
                 autoSignIn: true,
+                revokeSessionsOnPasswordReset: true,
                 sendResetPassword: async ({ user, url }) => {
                     void emailService.sendResetPasswordEmail(user.email, url);
                 },
