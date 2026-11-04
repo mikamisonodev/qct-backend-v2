@@ -5,10 +5,12 @@ import {
     Get,
     HttpCode,
     HttpStatus,
+    NotFoundException,
     Param,
     ParseEnumPipe,
     ParseIntPipe,
     ParseUUIDPipe,
+    Patch,
     Post,
     Query,
     Sse,
@@ -126,6 +128,29 @@ export class OwnerController {
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
     ) {
         return this.ownerService.getAllNotification(session.user.id, limit, offset);
+    }
+
+    @Patch("notification/all-read")
+    @Roles([Role.POIOwner])
+    public async markAllNotificationAsRead(@Session() session: UserSession<App.AuthProviderValue>) {
+        const result = await this.ownerService.markAllNotificationAsRead(session.user.id);
+
+        return { count: result.count };
+    }
+
+    @Patch("notification/:id/read")
+    @Roles([Role.POIOwner])
+    public async markNotificationAsRead(
+        @Session() session: UserSession<App.AuthProviderValue>,
+        @Param("id", ParseUUIDPipe) id: string,
+    ) {
+        const notification = await this.ownerService.markNotificationAsRead(session.user.id, id);
+
+        if (!notification) {
+            throw new NotFoundException();
+        }
+
+        return notification;
     }
 
     @Sse("notification/event")

@@ -176,4 +176,26 @@ export class OwnerService extends EventEmitter {
 
         this.emit(`notification:${ownerId}`, notification);
     }
+
+    public async markNotificationAsRead(ownerId: string, notificationId: string) {
+        return this.db.ownerNotification.update({
+            where: { id: notificationId, userId: ownerId },
+            data: { isRead: true },
+            select: {
+                id: true,
+                message: true,
+                adminNote: true,
+                submissionId: true,
+                isRead: true,
+                createdAt: true,
+            },
+        });
+    }
+
+    public async markAllNotificationAsRead(ownerId: string) {
+        return this.db.ownerNotification.updateMany({
+            where: { userId: ownerId, isRead: false },
+            data: { isRead: true },
+        });
+    }
 }
