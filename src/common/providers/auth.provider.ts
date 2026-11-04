@@ -44,9 +44,9 @@ export const AuthProvider = {
 
             await auth.api.createUser({
                 body: {
-                    email: process.env.ADMIN_EMAIL,
-                    name: process.env.ADMIN_NAME,
-                    password: process.env.ADMIN_PASSWORD,
+                    email: configService.get("admin.email"),
+                    name: configService.get("admin.name"),
+                    password: configService.get("admin.password"),
                     data: { emailVerified: true },
                     role: "admin",
                 },

@@ -18,4 +18,9 @@ export const config = {
         resendApiKey: process.env.RESEND_API_KEY,
         from: process.env.RESEND_EMAIL_FROM,
     },
+    admin: {
+        email: process.env.ADMIN_EMAIL,
+        name: process.env.ADMIN_NAME,
+        password: process.env.ADMIN_PASSWORD,
+    },
 };
