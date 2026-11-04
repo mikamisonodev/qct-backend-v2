@@ -1,5 +1,5 @@
 import { redisStorage } from "@better-auth/redis-storage";
-import type { Provider } from "@nestjs/common";
+import { Logger, type Provider } from "@nestjs/common";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin as adminPlugin, multiSession } from "better-auth/plugins";
@@ -15,13 +15,13 @@ import { ac, admin, poiOwner, userRole } from "@/utils/permissions.js";
 export const AuthProvider = {
     inject: [DrizzleProviderKey, ConfigService, EmailService, CacheProviderKey],
     provide: AuthProviderKey,
-    useFactory: (
+    useFactory: async (
         db: NodePgDatabase<typeof relations>,
         configService: ConfigService,
         emailService: EmailService,
         cache: Redis,
     ) => {
-        return betterAuth({
+        const auth = betterAuth({
             plugins: [
                 adminPlugin({ ac, roles: { admin, user: userRole, poiOwner } }),
                 multiSession({ maximumSessions: 5 }),
@@ -38,7 +38,27 @@ export const AuthProvider = {
                 },
             },
         });
+
+        try {
+            Logger.log("Creating admin user...", "AuthProvider");
+
+            await auth.api.createUser({
+                body: {
+                    email: process.env.ADMIN_EMAIL,
+                    name: process.env.ADMIN_NAME,
+                    password: process.env.ADMIN_PASSWORD,
+                    data: { emailVerified: true },
+                    role: "admin",
+                },
+            });
+
+            Logger.log("Admin user created successfully.", "AuthProvider");
+        } catch {
+            Logger.log("Admin user already exists.", "AuthProvider");
+        }
+
+        return auth;
     },
 } satisfies Provider;
 
-export type AuthProviderType = ReturnType<typeof AuthProvider.useFactory>;
+export type AuthProviderType = Awaited<ReturnType<typeof AuthProvider.useFactory>>;
