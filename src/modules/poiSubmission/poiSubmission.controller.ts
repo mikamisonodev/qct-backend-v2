@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    ParseEnumPipe,
     ParseIntPipe,
     ParseUUIDPipe,
     Post,
@@ -28,8 +29,14 @@ export class PoiSubmissionController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+        @Query(
+            "status",
+            new DefaultValuePipe(SubmissionStatus.Pending),
+            new ParseEnumPipe(SubmissionStatus),
+        )
+        status: SubmissionStatus,
     ) {
-        return this.poiSubmissionService.getAllSubmission(limit, offset, session.user.id);
+        return this.poiSubmissionService.getAllSubmission(limit, offset, status, session.user.id);
     }
 
     @Get(":id")

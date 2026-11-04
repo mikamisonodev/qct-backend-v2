@@ -11,9 +11,15 @@ export class OwnerService extends EventEmitter {
         super();
     }
 
-    public async getAllRegistration(limit: number, offset: number, ownerId?: string) {
+    public async getAllRegistration(
+        limit: number,
+        offset: number,
+        status: SubmissionStatus,
+        ownerId?: string,
+    ) {
         if (!ownerId) {
             return this.db.ownerRegistration.findMany({
+                where: { status },
                 take: limit,
                 skip: offset,
                 select: {
@@ -35,7 +41,7 @@ export class OwnerService extends EventEmitter {
             });
         } else {
             return this.db.ownerRegistration.findMany({
-                where: { userId: ownerId },
+                where: { status, userId: ownerId },
                 skip: offset,
                 take: limit,
                 select: {
@@ -133,6 +139,7 @@ export class OwnerService extends EventEmitter {
             where: { userId: ownerId },
             skip: offset,
             take: limit,
+            orderBy: { createdAt: "desc" },
             select: {
                 id: true,
                 message: true,

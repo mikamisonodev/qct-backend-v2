@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    ParseEnumPipe,
     ParseIntPipe,
     ParseUUIDPipe,
     Post,
@@ -55,10 +56,17 @@ export class OwnerController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+        @Query(
+            "status",
+            new DefaultValuePipe(SubmissionStatus.Pending),
+            new ParseEnumPipe(SubmissionStatus),
+        )
+        status: SubmissionStatus,
     ) {
         return this.ownerService.getAllRegistration(
             limit,
             offset,
+            status,
             session.user.role !== Role.Admin ? session.user.id : undefined,
         );
     }

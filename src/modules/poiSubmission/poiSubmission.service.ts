@@ -10,9 +10,15 @@ export class PoiSubmissionService {
         private readonly ownerService: OwnerService,
     ) {}
 
-    public async getAllSubmission(limit: number, offset: number, ownerId?: string) {
+    public async getAllSubmission(
+        limit: number,
+        offset: number,
+        status: SubmissionStatus,
+        ownerId?: string,
+    ) {
         if (!ownerId) {
             return this.db.poiSubmission.findMany({
+                where: { status },
                 take: limit,
                 skip: offset,
                 select: {
@@ -38,7 +44,7 @@ export class PoiSubmissionService {
             return this.db.poiSubmission.findMany({
                 take: limit,
                 skip: offset,
-                where: { ownerId },
+                where: { status, ownerId },
                 select: {
                     id: true,
                     status: true,
