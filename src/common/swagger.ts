@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
-import { Language, Role, Status, SubmissionStatus } from "@/constants.js";
+import { Language, Status, SubmissionStatus } from "@/constants.js";
 
 export class HealthResponseDto {
     @ApiProperty({ example: "ok" })
@@ -8,41 +8,6 @@ export class HealthResponseDto {
 
     @ApiProperty({ example: 12345 })
     uptime: number;
-}
-
-export class UserResponseDto {
-    @ApiProperty({ example: "user_123" })
-    id: string;
-
-    @ApiProperty({ example: "Nguyen Van A" })
-    name: string;
-
-    @ApiProperty({ example: "user@example.com" })
-    email: string;
-
-    @ApiProperty({ example: true })
-    emailVerified: boolean;
-
-    @ApiProperty({ enum: Role, example: Role.User })
-    role: string;
-
-    @ApiProperty({ example: false })
-    banned: boolean;
-
-    @ApiPropertyOptional({ nullable: true, example: null })
-    banReason: string | null;
-
-    @ApiPropertyOptional({ nullable: true, example: null, type: String, format: "date-time" })
-    banExpires: Date | null;
-
-    @ApiPropertyOptional({ nullable: true, example: "avatar-hash" })
-    image: string | null;
-
-    @ApiProperty({ type: String, format: "date-time" })
-    createdAt: Date;
-
-    @ApiProperty({ type: String, format: "date-time" })
-    updatedAt: Date;
 }
 
 export class MenuSummaryResponseDto {

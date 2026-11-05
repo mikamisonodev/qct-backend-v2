@@ -2,7 +2,6 @@ import {
     BadRequestException,
     Controller,
     Delete,
-    Get,
     HttpCode,
     HttpStatus,
     ParseFilePipeBuilder,
@@ -22,7 +21,7 @@ import {
 } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
-import { AvatarResponseDto, UserResponseDto } from "@/common/swagger.js";
+import { AvatarResponseDto } from "@/common/swagger.js";
 
 import { UserService } from "./user.service.js";
 
@@ -30,14 +29,6 @@ import { UserService } from "./user.service.js";
 @ApiTags("User")
 export class UserController {
     constructor(private readonly userService: UserService) {}
-
-    @Get("@me")
-    @ApiCookieAuth("better-auth.session_token")
-    @ApiOperation({ summary: "Get the current user" })
-    @ApiOkResponse({ type: UserResponseDto })
-    public getCurrentUser(@Session() session: UserSession<App.AuthProviderValue>) {
-        return session.user;
-    }
 
     @Patch("@me/avatar")
     @ApiCookieAuth("better-auth.session_token")

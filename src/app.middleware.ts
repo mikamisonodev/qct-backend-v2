@@ -4,7 +4,7 @@ import { apiReference } from "@scalar/nestjs-api-reference";
 import compression from "compression";
 import helmet from "helmet";
 
-import { HealthResponseDto, UserResponseDto } from "@/common/swagger.js";
+import { HealthResponseDto } from "@/common/swagger.js";
 import { CreateMenuDto } from "@/modules/menu/dto/create-menu.dto.js";
 import { UpdateMenuDto } from "@/modules/menu/dto/update-menu.dto.js";
 import { AdminNoteDto } from "@/modules/owner/dto/admin-note.dto.js";
@@ -37,7 +37,6 @@ const middleware = (app: NestExpressApplication) => {
         deepScanRoutes: true,
         extraModels: [
             HealthResponseDto,
-            UserResponseDto,
             CreatePoiDto,
             UpdatePoiDto,
             CreateMenuDto,
