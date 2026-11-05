@@ -169,6 +169,8 @@ export class MenuController {
     }
 
     @AllowAnonymous()
+    @ApiOperation({ summary: "Join menu room" })
+    @ApiResponse({ status: 200, description: "Server-sent menu room events" })
     @Sse(":id/room")
     public async room(@Param("id", ParseUUIDPipe) id: string, @SseSignal() signal: AbortSignal) {
         const session = await this.menuService.createRoomSession(id);
