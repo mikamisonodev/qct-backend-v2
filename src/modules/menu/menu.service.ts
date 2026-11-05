@@ -1,5 +1,5 @@
 import { InjectQueue } from "@nestjs/bullmq";
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { createHash, randomUUID } from "crypto";
 import { EventEmitter } from "events";
@@ -11,6 +11,7 @@ import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 
 @Injectable()
 export class MenuService extends EventEmitter {
+    private readonly logger = new Logger(MenuService.name);
     private readonly rooms = new Map<string, Set<string>>();
 
     constructor(
@@ -22,7 +23,11 @@ export class MenuService extends EventEmitter {
     }
 
     public async createRoomSession(menuId: string) {
-        const menu = await this.db.poiMenu.exists({ where: { id: menuId } });
+        const menu = await this.db.poiMenu.update({
+            where: { id: menuId },
+            data: { visitCount: { increment: 1 } },
+            select: { name: true },
+        });
 
         if (!menu) {
             throw new NotFoundException();
@@ -36,10 +41,14 @@ export class MenuService extends EventEmitter {
 
         this.emit(`menu-room:${menuId}`, room.size);
 
+        this.logger.log(`${sessionId} joined menu ${menu.name} (${menuId}) room.`);
+
         return {
             joinedCount: room.size,
             close: () => {
                 room.delete(sessionId);
+
+                this.logger.log(`${sessionId} left menu ${menu.name} (${menuId}) room.`);
 
                 if (room.size !== 0) {
                     this.emit(`menu-room:${menuId}`, room.size);
