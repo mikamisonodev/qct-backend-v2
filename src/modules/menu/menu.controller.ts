@@ -181,14 +181,9 @@ export class MenuController {
 
         return new Observable(subscriber => {
             const onData = (count: number) => subscriber.next({ joinedCount: count });
+            const onAbort = () => subscriber.complete();
 
             this.menuService.on(`menu-room:${id}`, onData);
-
-            const onAbort = () => {
-                subscriber.complete();
-                session.close();
-            };
-
             signal.addEventListener("abort", onAbort, { once: true });
 
             onData(session.joinedCount);
