@@ -32,7 +32,7 @@ import {
     getSchemaPath,
 } from "@nestjs/swagger";
 import { AllowAnonymous, Roles, type UserSession } from "@thallesp/nestjs-better-auth";
-import { EMPTY, fromEvent, merge } from "rxjs";
+import { EMPTY, fromEvent, merge, Observable } from "rxjs";
 
 import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
 import { Role } from "@/constants.js";
@@ -179,6 +179,25 @@ export class MenuController {
             return EMPTY;
         }
 
-        return session.observable;
+        return new Observable(subscriber => {
+            const onData = (count: number) => subscriber.next({ joinedCount: count });
+
+            this.menuService.on(`menu-room:${id}`, onData);
+
+            const onAbort = () => {
+                subscriber.complete();
+                session.close();
+            };
+
+            signal.addEventListener("abort", onAbort, { once: true });
+
+            onData(session.joinedCount);
+
+            return () => {
+                this.menuService.off(`menu-room:${id}`, onData);
+                signal.removeEventListener("abort", onAbort);
+                session.close();
+            };
+        });
     }
 }

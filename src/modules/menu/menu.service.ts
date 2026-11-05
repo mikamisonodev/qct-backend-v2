@@ -3,7 +3,6 @@ import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { createHash, randomUUID } from "crypto";
 import { EventEmitter } from "events";
-import { fromEvent } from "rxjs";
 
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
@@ -35,16 +34,15 @@ export class MenuService extends EventEmitter {
         this.rooms.set(menuId, room);
         room.add(sessionId);
 
-        this.emit(`menu-room:${menuId}`, { joinedCount: room.size });
+        this.emit(`menu-room:${menuId}`, room.size);
 
         return {
             joinedCount: room.size,
-            observable: fromEvent(this, `menu-room:${menuId}`),
             close: () => {
                 room.delete(sessionId);
 
                 if (room.size !== 0) {
-                    this.emit(`menu-room:${menuId}`, { joinedCount: room.size });
+                    this.emit(`menu-room:${menuId}`, room.size);
                 } else {
                     this.rooms.delete(menuId);
                 }
