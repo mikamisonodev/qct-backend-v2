@@ -14,6 +14,7 @@ import {
     Query,
     Session,
     Sse,
+    SseSignal,
     UploadedFile,
     UseInterceptors,
 } from "@nestjs/common";
@@ -31,7 +32,7 @@ import {
     getSchemaPath,
 } from "@nestjs/swagger";
 import { AllowAnonymous, Roles, type UserSession } from "@thallesp/nestjs-better-auth";
-import { fromEvent, merge } from "rxjs";
+import { EMPTY, fromEvent, merge } from "rxjs";
 
 import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
 import { Role } from "@/constants.js";
@@ -165,5 +166,19 @@ export class MenuController {
         const $failed = fromEvent(this.menuService, `task:${session.user.id}:failed`);
 
         return merge($active, $progress, $completed, $failed);
+    }
+
+    @AllowAnonymous()
+    @Sse(":id/room")
+    public async room(@Param("id", ParseUUIDPipe) id: string, @SseSignal() signal: AbortSignal) {
+        const session = await this.menuService.createRoomSession(id);
+
+        if (signal.aborted) {
+            session.close();
+
+            return EMPTY;
+        }
+
+        return session.observable;
     }
 }

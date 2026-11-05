@@ -1,8 +1,9 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { EventEmitter } from "events";
+import { fromEvent } from "rxjs";
 
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey } from "@/constants.js";
@@ -11,12 +12,44 @@ import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 
 @Injectable()
 export class MenuService extends EventEmitter {
+    private readonly rooms = new Map<string, Set<string>>();
+
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,
         @InjectQueue("menu-translation") private readonly queue: Queue,
         private readonly assetsService: AssetsService,
     ) {
         super({ captureRejections: true });
+    }
+
+    public async createRoomSession(menuId: string) {
+        const menu = await this.db.poiMenu.exists({ where: { id: menuId } });
+
+        if (!menu) {
+            throw new NotFoundException();
+        }
+
+        const sessionId = randomUUID();
+        const room = this.rooms.get(menuId) ?? new Set<string>();
+
+        this.rooms.set(menuId, room);
+        room.add(sessionId);
+
+        this.emit(`menu-room:${menuId}`, { joinedCount: room.size });
+
+        return {
+            joinedCount: room.size,
+            observable: fromEvent(this, `menu-room:${menuId}`),
+            close: () => {
+                room.delete(sessionId);
+
+                if (room.size !== 0) {
+                    this.emit(`menu-room:${menuId}`, { joinedCount: room.size });
+                } else {
+                    this.rooms.delete(menuId);
+                }
+            },
+        };
     }
 
     public async getAll(take: number, skip: number, ownerId?: string) {
