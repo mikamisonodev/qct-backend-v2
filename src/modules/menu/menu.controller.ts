@@ -182,7 +182,7 @@ export class MenuController {
         }
 
         return new Observable(subscriber => {
-            const onData = (count: number) => subscriber.next({ joinedCount: count });
+            const onData = (count: number) => subscriber.next({ data: { joinedCount: count } });
             const onAbort = () => subscriber.complete();
 
             this.menuService.on(`menu-room:${id}`, onData);
