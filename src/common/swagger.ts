@@ -228,3 +228,29 @@ export class AvatarResponseDto {
     @ApiProperty({ example: "avatar-hash" })
     image: string;
 }
+
+class TranslationEventBaseResponseDto {
+    @ApiProperty({ enum: ["active", "progress", "completed", "failed"] })
+    type: string;
+
+    @ApiPropertyOptional({ minimum: 0, maximum: 100 })
+    progress?: number;
+
+    @ApiPropertyOptional()
+    doneTranslationLanguage?: string;
+}
+
+export class MenuTranslationEventResponseDto extends TranslationEventBaseResponseDto {
+    @ApiProperty({ format: "uuid" })
+    menuId: string;
+}
+
+export class PoiTranslationEventResponseDto extends TranslationEventBaseResponseDto {
+    @ApiProperty({ format: "uuid" })
+    poiId: string;
+}
+
+export class RoomEventResponseDto {
+    @ApiProperty({ example: 1 })
+    joinedCount: number;
+}

@@ -201,7 +201,10 @@ export class OwnerController {
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Mark one notification as read" })
     @ApiParam({ name: "id", format: "uuid" })
-    @ApiOkResponse({ type: NotificationResponseDto })
+    @ApiOkResponse({
+        type: NotificationResponseDto,
+        description: "Server-sent notification events",
+    })
     public async markNotificationAsRead(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -219,7 +222,7 @@ export class OwnerController {
     @Roles([Role.POIOwner])
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Stream owner notifications" })
-    @ApiResponse({ status: 200, description: "Server-sent notification events" })
+    @ApiOkResponse({ type: NotificationResponseDto })
     public async notificationEvent(@Session() session: UserSession<App.AuthProviderValue>) {
         return fromEvent(this.ownerService, `notification:${session.user.id}`);
     }

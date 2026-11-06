@@ -34,7 +34,11 @@ import {
 import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent, merge } from "rxjs";
 
-import { PoiDetailResponseDto, PoiResponseDto } from "@/common/swagger.js";
+import {
+    PoiDetailResponseDto,
+    PoiResponseDto,
+    PoiTranslationEventResponseDto,
+} from "@/common/swagger.js";
 import { Role } from "@/constants.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
@@ -184,7 +188,10 @@ export class PoiController {
     @Roles([Role.POIOwner])
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Stream POI translation progress" })
-    @ApiResponse({ status: 200, description: "Server-sent translation events" })
+    @ApiOkResponse({
+        type: PoiTranslationEventResponseDto,
+        description: "Server-sent translation events",
+    })
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.poiService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.poiService, `task:${session.user.id}:progress`);
