@@ -188,7 +188,7 @@ export class MenuController {
             this.menuService.on(`menu-room:${id}`, onData);
             signal.addEventListener("abort", onAbort, { once: true });
 
-            onData(session.joinedCount);
+            this.menuService.emit(`menu-room:${id}`, session.joinedCount);
 
             return () => {
                 this.menuService.off(`menu-room:${id}`, onData);

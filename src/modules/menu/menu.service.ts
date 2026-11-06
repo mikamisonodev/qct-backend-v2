@@ -39,8 +39,6 @@ export class MenuService extends EventEmitter {
         this.rooms.set(menuId, room);
         room.add(sessionId);
 
-        this.emit(`menu-room:${menuId}`, room.size);
-
         this.logger.log(`${sessionId} joined menu ${menu.name} (${menuId}) room.`);
 
         return {
