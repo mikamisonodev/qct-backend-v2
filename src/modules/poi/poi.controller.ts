@@ -31,7 +31,7 @@ import {
     ApiTags,
     getSchemaPath,
 } from "@nestjs/swagger";
-import { AllowAnonymous, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import { OptionalAuth, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent, merge } from "rxjs";
 
 import {
@@ -50,7 +50,7 @@ export class PoiController {
     constructor(private readonly poiService: PoiService) {}
 
     @Get()
-    @AllowAnonymous()
+    @OptionalAuth()
     @ApiOperation({ summary: "List active points of interest" })
     @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
     @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
@@ -58,18 +58,22 @@ export class PoiController {
     public async getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+        @Session() session?: UserSession<App.AuthProviderValue>,
     ) {
-        return this.poiService.getAll(limit, offset, true);
+        return this.poiService.getAll(limit, offset, true, session?.user.id);
     }
 
     @Get(":id")
-    @AllowAnonymous()
+    @OptionalAuth()
     @ApiOperation({ summary: "Get an active point of interest" })
     @ApiParam({ name: "id", format: "uuid" })
     @ApiOkResponse({ type: PoiDetailResponseDto })
     @ApiResponse({ status: 404, description: "POI not found" })
-    public async getById(@Param("id", ParseUUIDPipe) id: string) {
-        const result = await this.poiService.getById(id, true);
+    public async getById(
+        @Param("id", ParseUUIDPipe) id: string,
+        @Session() session?: UserSession<App.AuthProviderValue>,
+    ) {
+        const result = await this.poiService.getById(id, true, session?.user.id);
 
         if (!result) {
             throw new NotFoundException();

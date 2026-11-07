@@ -31,7 +31,12 @@ import {
     ApiTags,
     getSchemaPath,
 } from "@nestjs/swagger";
-import { AllowAnonymous, Roles, type UserSession } from "@thallesp/nestjs-better-auth";
+import {
+    AllowAnonymous,
+    OptionalAuth,
+    Roles,
+    type UserSession,
+} from "@thallesp/nestjs-better-auth";
 import { EMPTY, fromEvent, merge, Observable } from "rxjs";
 
 import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
@@ -46,7 +51,7 @@ export class MenuController {
     constructor(private readonly menuService: MenuService) {}
 
     @Get()
-    @AllowAnonymous()
+    @OptionalAuth()
     @ApiOperation({ summary: "List menus" })
     @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
     @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
@@ -54,18 +59,22 @@ export class MenuController {
     public getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+        @Session() session?: UserSession<App.AuthProviderValue>,
     ) {
-        return this.menuService.getAll(limit, offset);
+        return this.menuService.getAll(limit, offset, session?.user.id);
     }
 
     @Get(":id")
-    @AllowAnonymous()
+    @OptionalAuth()
     @ApiOperation({ summary: "Get a menu" })
     @ApiParam({ name: "id", format: "uuid" })
     @ApiOkResponse({ type: MenuDetailResponseDto })
     @ApiResponse({ status: 404, description: "Menu not found" })
-    public async getById(@Param("id", ParseUUIDPipe) id: string) {
-        const result = await this.menuService.getById(id);
+    public async getById(
+        @Param("id", ParseUUIDPipe) id: string,
+        @Session() session?: UserSession<App.AuthProviderValue>,
+    ) {
+        const result = await this.menuService.getById(id, session?.user.id);
 
         if (!result) {
             throw new NotFoundException();
@@ -170,7 +179,11 @@ export class MenuController {
 
     @AllowAnonymous()
     @ApiOperation({ summary: "Join menu room" })
-    @ApiResponse({ status: 200, description: "Server-sent menu room events" })
+    @ApiResponse({
+        status: 200,
+        description: "Server-sent menu room events",
+        schema: { type: "object", properties: { joinedCount: { type: "number" } } },
+    })
     @Sse(":id/room")
     public async room(@Param("id", ParseUUIDPipe) id: string, @SseSignal() signal: AbortSignal) {
         const session = await this.menuService.createRoomSession(id);
@@ -196,5 +209,17 @@ export class MenuController {
                 session.close();
             };
         });
+    }
+
+    @AllowAnonymous()
+    @ApiOperation({ summary: "Get menu room joined count" })
+    @ApiResponse({
+        status: 200,
+        description: "Menu room joined count",
+        schema: { type: "object", properties: { joinedCount: { type: "number" } } },
+    })
+    @Get(":id/room/joined")
+    public async getRoomJoinedCount(@Param("id", ParseUUIDPipe) id: string) {
+        return { joinedCount: await this.menuService.getRoomJoinedCount(id) };
     }
 }

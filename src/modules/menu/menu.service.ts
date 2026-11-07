@@ -22,6 +22,19 @@ export class MenuService extends EventEmitter {
         super({ captureRejections: true });
     }
 
+    public async getRoomJoinedCount(menuId: string) {
+        const menu = await this.db.poiMenu.exists({
+            where: { id: menuId },
+        });
+
+        if (!menu) {
+            throw new NotFoundException();
+        }
+
+        const room = this.rooms.get(menuId);
+        return room ? room.size : 0;
+    }
+
     public async createRoomSession(menuId: string) {
         const menu = await this.db.poiMenu.update({
             where: { id: menuId },
@@ -59,7 +72,7 @@ export class MenuService extends EventEmitter {
 
     public async getAll(take: number, skip: number, ownerId?: string) {
         return this.db.poiMenu.findMany({
-            where: { ownerId },
+            where: ownerId ? { ownerId } : {},
             take,
             skip,
             select: {
@@ -67,6 +80,7 @@ export class MenuService extends EventEmitter {
                 name: true,
                 address: true,
                 translateStatus: !!ownerId,
+                description: !!ownerId,
                 image: true,
                 visitCount: true,
                 createdAt: !!ownerId,
@@ -77,7 +91,7 @@ export class MenuService extends EventEmitter {
 
     public async getById(id: string, ownerId?: string) {
         return this.db.poiMenu.findFirst({
-            where: { id, ownerId },
+            where: ownerId ? { id, ownerId } : { id },
             select: {
                 id: true,
                 name: true,
@@ -97,7 +111,6 @@ export class MenuService extends EventEmitter {
                     select: {
                         id: true,
                         name: true,
-                        listenCount: true,
                         visitCount: true,
                     },
                 },

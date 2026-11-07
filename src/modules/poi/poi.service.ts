@@ -38,8 +38,18 @@ export class PoiService extends EventEmitter {
     }
 
     public async getAll(take: number, skip: number, onlyActive = false, ownerId?: string) {
+        const whereClause: { ownerId?: string; isActive?: boolean } = {};
+
+        if (ownerId) {
+            whereClause["ownerId"] = ownerId;
+        }
+
+        if (onlyActive) {
+            whereClause["isActive"] = true;
+        }
+
         return this.db.poi.findMany({
-            where: { ownerId, ...(onlyActive ? { isActive: true } : {}) },
+            where: whereClause,
             take,
             skip,
             select: {
@@ -68,8 +78,18 @@ export class PoiService extends EventEmitter {
     }
 
     public async getById(id: string, onlyActive = false, ownerId?: string) {
+        const whereClause: { ownerId?: string; isActive?: boolean } = {};
+
+        if (ownerId) {
+            whereClause["ownerId"] = ownerId;
+        }
+
+        if (onlyActive) {
+            whereClause["isActive"] = true;
+        }
+
         return this.db.poi.findFirst({
-            where: { id, ownerId, ...(onlyActive ? { isActive: true } : {}) },
+            where: { id, ...whereClause },
             select: {
                 id: true,
                 name: true,

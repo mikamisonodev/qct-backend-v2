@@ -17,12 +17,17 @@ export class UserService {
         oldAvatar?: string | null,
     ) {
         const hash = createHash("sha256").update(avatar.buffer).digest("hex");
-        const avatarPath = `user/${userId}/avatar/${hash}`;
-
-        await this.assetsService.upload(avatar.buffer, avatar.mimetype, avatarPath);
 
         if (oldAvatar) {
             await this.assetsService.delete(`user/${userId}/avatar/${oldAvatar}`);
+        }
+
+        if (hash !== oldAvatar) {
+            await this.assetsService.upload(
+                avatar.buffer,
+                avatar.mimetype,
+                `user/${userId}/avatar/${hash}`,
+            );
         }
 
         return this.db.user.update({
