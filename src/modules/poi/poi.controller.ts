@@ -20,21 +20,26 @@ import {
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import {
+    ApiBadRequestResponse,
     ApiBody,
     ApiConsumes,
     ApiCookieAuth,
+    ApiCreatedResponse,
+    ApiForbiddenResponse,
+    ApiNotFoundResponse,
     ApiOkResponse,
     ApiOperation,
     ApiParam,
     ApiQuery,
-    ApiResponse,
     ApiTags,
+    ApiUnauthorizedResponse,
     getSchemaPath,
 } from "@nestjs/swagger";
 import { OptionalAuth, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { fromEvent, map, merge } from "rxjs";
 
 import {
+    IdResponseDto,
     PoiDetailResponseDto,
     PoiResponseDto,
     PoiTranslationEventResponseDto,
@@ -51,29 +56,65 @@ export class PoiController {
 
     @Get()
     @OptionalAuth()
-    @ApiOperation({ summary: "List active points of interest" })
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({
+        summary: "List points of interest",
+        description:
+            "List points of interest. By default, returns active POIs. Admin users can optionally provide ownerId to list POIs (including inactive ones) of a specific owner.",
+    })
     @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
     @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
+    @ApiQuery({
+        name: "ownerId",
+        required: false,
+        type: String,
+        description:
+            "Optional owner ID filter (available to Admin only to list all POIs of an owner).",
+    })
     @ApiOkResponse({ type: [PoiResponseDto] })
     public async getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
         @Session() session?: UserSession<App.AuthProviderValue>,
+        @Query("ownerId") ownerId?: string,
     ) {
-        return this.poiService.getAll(limit, offset, true, session?.user.id);
+        if (ownerId && session && session.user.role === Role.Admin) {
+            return this.poiService.getAll(limit, offset, ownerId);
+        }
+
+        return this.poiService.getAll(limit, offset);
     }
 
     @Get(":id")
     @OptionalAuth()
-    @ApiOperation({ summary: "Get an active point of interest" })
+    @ApiCookieAuth("better-auth.session_token")
+    @ApiOperation({
+        summary: "Get a point of interest by ID",
+        description:
+            "Get details of a point of interest. By default, only active POIs can be retrieved. Admin users can optionally provide ownerId to retrieve an inactive POI belonging to that owner.",
+    })
     @ApiParam({ name: "id", format: "uuid" })
+    @ApiQuery({
+        name: "ownerId",
+        required: false,
+        type: String,
+        description:
+            "Optional owner ID filter (available to Admin only to retrieve inactive POIs).",
+    })
     @ApiOkResponse({ type: PoiDetailResponseDto })
-    @ApiResponse({ status: 404, description: "POI not found" })
+    @ApiNotFoundResponse({ description: "POI not found" })
     public async getById(
         @Param("id", ParseUUIDPipe) id: string,
         @Session() session?: UserSession<App.AuthProviderValue>,
+        @Query("ownerId") ownerId?: string,
     ) {
-        const result = await this.poiService.getById(id, true, session?.user.id);
+        let result = null;
+
+        if (ownerId && session && session.user.role === Role.Admin) {
+            result = await this.poiService.getById(id, ownerId);
+        } else {
+            result = await this.poiService.getById(id);
+        }
 
         if (!result) {
             throw new NotFoundException();
@@ -100,7 +141,13 @@ export class PoiController {
             ],
         },
     })
-    @ApiOkResponse({ type: PoiResponseDto })
+    @ApiCreatedResponse({
+        type: PoiResponseDto,
+        description: "Point of interest created successfully",
+    })
+    @ApiBadRequestResponse({ description: "Invalid input data or image format" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
     @UseInterceptors(FilesInterceptor("image", 10))
     public async create(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -121,9 +168,10 @@ export class PoiController {
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Request POI activation" })
     @ApiParam({ name: "id", format: "uuid" })
-    @ApiOkResponse({
-        schema: { type: "object", properties: { id: { type: "string", format: "uuid" } } },
-    })
+    @ApiOkResponse({ type: IdResponseDto, description: "Activation request created" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
+    @ApiNotFoundResponse({ description: "POI not found or activation already requested" })
     @HttpCode(HttpStatus.OK)
     public async activationRequest(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -152,7 +200,10 @@ export class PoiController {
         },
     })
     @ApiOkResponse({ type: PoiResponseDto })
-    @ApiResponse({ status: 404, description: "POI not found" })
+    @ApiBadRequestResponse({ description: "Invalid input data or image format" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
+    @ApiNotFoundResponse({ description: "POI not found" })
     @UseInterceptors(FilesInterceptor("image", 10))
     public async update(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -181,6 +232,9 @@ export class PoiController {
     @ApiOperation({ summary: "Delete a point of interest" })
     @ApiParam({ name: "id", format: "uuid" })
     @ApiOkResponse({ type: PoiResponseDto })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
+    @ApiNotFoundResponse({ description: "POI not found" })
     public async delete(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -196,6 +250,8 @@ export class PoiController {
         type: PoiTranslationEventResponseDto,
         description: "Server-sent translation events",
     })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.poiService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.poiService, `task:${session.user.id}:progress`);

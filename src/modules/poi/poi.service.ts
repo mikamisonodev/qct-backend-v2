@@ -37,25 +37,16 @@ export class PoiService extends EventEmitter {
         return imageHashes;
     }
 
-    public async getAll(take: number, skip: number, onlyActive = false, ownerId?: string) {
-        const whereClause: { ownerId?: string; isActive?: boolean } = {};
-
-        if (ownerId) {
-            whereClause["ownerId"] = ownerId;
-        }
-
-        if (onlyActive) {
-            whereClause["isActive"] = true;
-        }
-
+    public async getAll(take: number, skip: number, ownerId?: string) {
         return this.db.poi.findMany({
-            where: whereClause,
+            where: ownerId ? { ownerId } : { isActive: true },
             take,
             skip,
             select: {
                 id: true,
                 name: true,
                 activationRequest: !!ownerId,
+                description: true,
                 isActive: !!ownerId,
                 audioStatus: !!ownerId,
                 createdAt: !!ownerId,
@@ -77,16 +68,8 @@ export class PoiService extends EventEmitter {
         });
     }
 
-    public async getById(id: string, onlyActive = false, ownerId?: string) {
-        const whereClause: { ownerId?: string; isActive?: boolean } = {};
-
-        if (ownerId) {
-            whereClause["ownerId"] = ownerId;
-        }
-
-        if (onlyActive) {
-            whereClause["isActive"] = true;
-        }
+    public async getById(id: string, ownerId?: string) {
+        const whereClause = ownerId ? { ownerId } : { isActive: true };
 
         return this.db.poi.findFirst({
             where: { id, ...whereClause },
@@ -117,7 +100,6 @@ export class PoiService extends EventEmitter {
                         description: true,
                         audioPath: true,
                         listenCount: true,
-                        visitCount: true,
                     },
                 },
             },

@@ -4,7 +4,31 @@ import { apiReference } from "@scalar/nestjs-api-reference";
 import compression from "compression";
 import helmet from "helmet";
 
-import { HealthResponseDto } from "@/common/swagger.js";
+import {
+    AdminRegistrationResponseDto,
+    AdminSubmissionResponseDto,
+    AvatarResponseDto,
+    CountResponseDto,
+    HealthResponseDto,
+    IdResponseDto,
+    MenuDetailResponseDto,
+    MenuLocalizationResponseDto,
+    MenuResponseDto,
+    MenuSummaryResponseDto,
+    MenuTranslationEventResponseDto,
+    NotificationResponseDto,
+    OwnerSummaryResponseDto,
+    PoiBriefResponseDto,
+    PoiDetailResponseDto,
+    PoiLocalizationResponseDto,
+    PoiLocationDto,
+    PoiResponseDto,
+    PoiSummaryResponseDto,
+    PoiTranslationEventResponseDto,
+    RegistrationResponseDto,
+    RoomEventResponseDto,
+    SubmissionResponseDto,
+} from "@/common/swagger.js";
 import { CreateMenuDto } from "@/modules/menu/dto/create-menu.dto.js";
 import { UpdateMenuDto } from "@/modules/menu/dto/update-menu.dto.js";
 import { AdminNoteDto } from "@/modules/owner/dto/admin-note.dto.js";
@@ -37,12 +61,34 @@ const middleware = (app: NestExpressApplication) => {
         deepScanRoutes: true,
         extraModels: [
             HealthResponseDto,
+            PoiResponseDto,
+            PoiDetailResponseDto,
+            PoiSummaryResponseDto,
+            PoiBriefResponseDto,
+            PoiLocationDto,
+            PoiLocalizationResponseDto,
             CreatePoiDto,
             UpdatePoiDto,
+            IdResponseDto,
+            PoiTranslationEventResponseDto,
+            MenuResponseDto,
+            MenuDetailResponseDto,
+            MenuSummaryResponseDto,
+            MenuLocalizationResponseDto,
             CreateMenuDto,
             UpdateMenuDto,
+            MenuTranslationEventResponseDto,
+            RoomEventResponseDto,
+            RegistrationResponseDto,
+            AdminRegistrationResponseDto,
+            OwnerSummaryResponseDto,
             RegistrationDto,
             AdminNoteDto,
+            NotificationResponseDto,
+            SubmissionResponseDto,
+            AdminSubmissionResponseDto,
+            CountResponseDto,
+            AvatarResponseDto,
         ],
     });
 

@@ -5,6 +5,7 @@ import {
     Get,
     HttpCode,
     HttpStatus,
+    NotFoundException,
     Param,
     ParseEnumPipe,
     ParseIntPipe,
@@ -13,13 +14,19 @@ import {
     Query,
 } from "@nestjs/common";
 import {
+    ApiBadRequestResponse,
     ApiCookieAuth,
+    ApiExtraModels,
+    ApiForbiddenResponse,
+    ApiNoContentResponse,
+    ApiNotFoundResponse,
     ApiOkResponse,
     ApiOperation,
     ApiParam,
     ApiQuery,
-    ApiResponse,
     ApiTags,
+    ApiUnauthorizedResponse,
+    getSchemaPath,
 } from "@nestjs/swagger";
 import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
@@ -31,6 +38,7 @@ import { PoiSubmissionService } from "./poiSubmission.service.js";
 
 @Controller("submissions")
 @ApiTags("Submissions")
+@ApiExtraModels(SubmissionResponseDto, AdminSubmissionResponseDto)
 export class PoiSubmissionController {
     constructor(private readonly poiSubmissionService: PoiSubmissionService) {}
 
@@ -38,10 +46,25 @@ export class PoiSubmissionController {
     @Roles([Role.POIOwner, Role.Admin])
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "List POI activation submissions" })
-    @ApiQuery({ name: "limit", required: false, type: Number, example: 10 })
-    @ApiQuery({ name: "offset", required: false, type: Number, example: 0 })
-    @ApiQuery({ name: "status", enum: SubmissionStatus, required: false })
-    @ApiOkResponse({ type: [AdminSubmissionResponseDto] })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
+    @ApiQuery({
+        name: "status",
+        enum: SubmissionStatus,
+        required: false,
+        example: SubmissionStatus.Pending,
+    })
+    @ApiOkResponse({
+        description: "List of POI activation submissions",
+        schema: {
+            anyOf: [
+                { type: "array", items: { $ref: getSchemaPath(AdminSubmissionResponseDto) } },
+                { type: "array", items: { $ref: getSchemaPath(SubmissionResponseDto) } },
+            ],
+        },
+    })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner or Admin role" })
     public async getAllSubmission(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -53,7 +76,12 @@ export class PoiSubmissionController {
         )
         status: SubmissionStatus,
     ) {
-        return this.poiSubmissionService.getAllSubmission(limit, offset, status, session.user.id);
+        return this.poiSubmissionService.getAllSubmission(
+            limit,
+            offset,
+            status,
+            session.user.role !== Role.Admin ? session.user.id : undefined,
+        );
     }
 
     @Get(":id")
@@ -61,13 +89,32 @@ export class PoiSubmissionController {
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Get a POI activation submission" })
     @ApiParam({ name: "id", format: "uuid" })
-    @ApiOkResponse({ type: SubmissionResponseDto })
-    @ApiResponse({ status: 404, description: "Submission not found" })
+    @ApiOkResponse({
+        description: "POI activation submission details",
+        schema: {
+            anyOf: [
+                { $ref: getSchemaPath(AdminSubmissionResponseDto) },
+                { $ref: getSchemaPath(SubmissionResponseDto) },
+            ],
+        },
+    })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner or Admin role" })
+    @ApiNotFoundResponse({ description: "Submission not found" })
     public async getSubmissionById(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
     ) {
-        return this.poiSubmissionService.getSubmissionById(id, session.user.id);
+        const result = await this.poiSubmissionService.getSubmissionById(
+            id,
+            session.user.role !== Role.Admin ? session.user.id : undefined,
+        );
+
+        if (!result) {
+            throw new NotFoundException("Submission not found");
+        }
+
+        return result;
     }
 
     @Post(":id/approve")
@@ -75,7 +122,11 @@ export class PoiSubmissionController {
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Approve a POI activation submission" })
     @ApiParam({ name: "id", format: "uuid" })
-    @ApiResponse({ status: 204, description: "Submission approved" })
+    @ApiNoContentResponse({ description: "Submission approved successfully" })
+    @ApiBadRequestResponse({ description: "Invalid input data" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires Admin role" })
+    @ApiNotFoundResponse({ description: "Submission not found" })
     @HttpCode(HttpStatus.NO_CONTENT)
     public async approveSubmission(
         @Param("id", ParseUUIDPipe) id: string,
@@ -93,7 +144,11 @@ export class PoiSubmissionController {
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Reject a POI activation submission" })
     @ApiParam({ name: "id", format: "uuid" })
-    @ApiResponse({ status: 204, description: "Submission rejected" })
+    @ApiNoContentResponse({ description: "Submission rejected successfully" })
+    @ApiBadRequestResponse({ description: "Invalid input data" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires Admin role" })
+    @ApiNotFoundResponse({ description: "Submission not found" })
     @HttpCode(HttpStatus.NO_CONTENT)
     public async rejectSubmission(
         @Param("id", ParseUUIDPipe) id: string,

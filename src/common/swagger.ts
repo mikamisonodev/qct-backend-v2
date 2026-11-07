@@ -14,38 +14,54 @@ export class MenuSummaryResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "Banh Xeo Ba Hai" })
     name: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "123 Nguyen Tat Thanh, District 4" })
     address: string;
 
     @ApiProperty({ example: 0 })
     visitCount: number;
 }
 
+export class PoiLocationDto {
+    @ApiProperty({ example: 106.7, description: "Longitude" })
+    x: number;
+
+    @ApiProperty({ example: 10.76, description: "Latitude" })
+    y: number;
+}
+
 export class PoiSummaryResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "Ben Nghe Wharf" })
     name: string;
 
     @ApiProperty({ example: 0 })
-    listenCount: number;
-
-    @ApiProperty({ example: 0 })
     visitCount: number;
+
+    @ApiPropertyOptional({ example: 0 })
+    listenCount?: number;
+}
+
+export class PoiBriefResponseDto {
+    @ApiProperty({ format: "uuid" })
+    id: string;
+
+    @ApiProperty({ example: "Ben Nghe Wharf" })
+    name: string;
 }
 
 export class PoiLocalizationResponseDto {
     @ApiProperty({ enum: Language, example: Language.Vietnamese })
     language: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "A local cultural attraction." })
     description: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "poi/uuid/vi.mp3" })
     audioPath: string | null;
 
     @ApiProperty({ example: 0 })
@@ -59,23 +75,29 @@ export class PoiResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty()
+    @ApiPropertyOptional({ example: "usr_123" })
+    ownerId?: string;
+
+    @ApiProperty({ example: "Ben Nghe Wharf" })
     name: string;
 
-    @ApiPropertyOptional()
+    @ApiPropertyOptional({ example: "A local cultural attraction." })
     description?: string;
+
+    @ApiPropertyOptional({ format: "uuid", nullable: true })
+    menuId?: string | null;
+
+    @ApiPropertyOptional({ type: () => MenuSummaryResponseDto, nullable: true })
+    menu?: MenuSummaryResponseDto | null;
 
     @ApiProperty({ type: [String], example: ["image-hash"] })
     images: string[];
 
-    @ApiProperty({ type: MenuSummaryResponseDto })
-    menu: MenuSummaryResponseDto;
-
     @ApiProperty({ example: 0 })
     visitCount: number;
 
-    @ApiProperty({ example: { x: 106.7, y: 10.76 } })
-    location: { x: number; y: number };
+    @ApiProperty({ type: PoiLocationDto })
+    location: PoiLocationDto;
 
     @ApiProperty({ example: 30 })
     geofenceRadius: number;
@@ -83,13 +105,13 @@ export class PoiResponseDto {
     @ApiProperty({ example: 0 })
     audioPriority: number;
 
-    @ApiPropertyOptional({ enum: Status })
+    @ApiPropertyOptional({ enum: Status, example: Status.Waiting })
     audioStatus?: string;
 
-    @ApiPropertyOptional()
+    @ApiPropertyOptional({ example: false })
     activationRequest?: boolean;
 
-    @ApiPropertyOptional()
+    @ApiPropertyOptional({ example: true })
     isActive?: boolean;
 
     @ApiPropertyOptional({ type: String, format: "date-time" })
@@ -104,26 +126,42 @@ export class PoiDetailResponseDto extends PoiResponseDto {
     localizations: PoiLocalizationResponseDto[];
 }
 
+export class IdResponseDto {
+    @ApiProperty({ format: "uuid" })
+    id: string;
+}
+
+export class MenuLocalizationResponseDto {
+    @ApiProperty({ enum: Language, example: Language.Vietnamese })
+    language: string;
+
+    @ApiProperty({ example: "A traditional Vietnamese restaurant." })
+    description: string;
+}
+
 export class MenuResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty()
+    @ApiPropertyOptional({ example: "usr_123" })
+    ownerId?: string;
+
+    @ApiProperty({ example: "Banh Xeo Ba Hai" })
     name: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "123 Nguyen Tat Thanh, District 4" })
     address: string;
 
-    @ApiPropertyOptional()
+    @ApiPropertyOptional({ example: "A traditional Vietnamese restaurant." })
     description?: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "menu-image-hash" })
     image: string | null;
 
     @ApiProperty({ example: 0 })
     visitCount: number;
 
-    @ApiPropertyOptional({ enum: Status })
+    @ApiPropertyOptional({ enum: Status, example: Status.Waiting })
     translateStatus?: string;
 
     @ApiPropertyOptional({ type: String, format: "date-time" })
@@ -134,8 +172,8 @@ export class MenuResponseDto {
 }
 
 export class MenuDetailResponseDto extends MenuResponseDto {
-    @ApiProperty({ type: "array", items: { type: "object" } })
-    localizations: Array<{ language: string; description: string }>;
+    @ApiProperty({ type: [MenuLocalizationResponseDto] })
+    localizations: MenuLocalizationResponseDto[];
 
     @ApiProperty({ type: [PoiSummaryResponseDto] })
     pois: PoiSummaryResponseDto[];
@@ -145,19 +183,19 @@ export class RegistrationResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty({ enum: SubmissionStatus })
+    @ApiProperty({ enum: SubmissionStatus, example: SubmissionStatus.Pending })
     status: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "Ba Sau Restaurant" })
     businessName: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "123 Ton Dan, District 4" })
     businessAddress: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "+84901234567" })
     businessPhone: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "Approved after review." })
     adminNote: string | null;
 
     @ApiProperty({ type: String, format: "date-time" })
@@ -165,13 +203,13 @@ export class RegistrationResponseDto {
 }
 
 export class OwnerSummaryResponseDto {
-    @ApiProperty()
+    @ApiProperty({ example: "usr_123" })
     id: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "Nguyen Van A" })
     name: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "avatar-hash" })
     image: string | null;
 }
 
@@ -184,16 +222,16 @@ export class NotificationResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: "Your submission has been approved" })
     message: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "Approved after review." })
     adminNote: string | null;
 
     @ApiProperty({ format: "uuid" })
     submissionId: string;
 
-    @ApiProperty()
+    @ApiProperty({ example: false })
     isRead: boolean;
 
     @ApiProperty({ type: String, format: "date-time" })
@@ -204,14 +242,14 @@ export class SubmissionResponseDto {
     @ApiProperty({ format: "uuid" })
     id: string;
 
-    @ApiProperty({ enum: SubmissionStatus })
+    @ApiProperty({ enum: SubmissionStatus, example: SubmissionStatus.Pending })
     status: string;
 
-    @ApiPropertyOptional({ nullable: true })
+    @ApiPropertyOptional({ nullable: true, example: "Approved after review." })
     adminNote: string | null;
 
-    @ApiProperty({ type: PoiSummaryResponseDto })
-    poi: Pick<PoiSummaryResponseDto, "id" | "name">;
+    @ApiProperty({ type: PoiBriefResponseDto })
+    poi: PoiBriefResponseDto;
 }
 
 export class AdminSubmissionResponseDto extends SubmissionResponseDto {
@@ -230,13 +268,13 @@ export class AvatarResponseDto {
 }
 
 class TranslationEventBaseResponseDto {
-    @ApiProperty({ enum: ["active", "progress", "completed", "failed"] })
+    @ApiProperty({ enum: ["active", "progress", "completed", "failed"], example: "progress" })
     type: string;
 
-    @ApiPropertyOptional({ minimum: 0, maximum: 100 })
+    @ApiPropertyOptional({ minimum: 0, maximum: 100, example: 50 })
     progress?: number;
 
-    @ApiPropertyOptional()
+    @ApiPropertyOptional({ example: "en" })
     doneTranslationLanguage?: string;
 }
 

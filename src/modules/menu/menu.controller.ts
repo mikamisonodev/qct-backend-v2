@@ -20,26 +20,30 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
+    ApiBadRequestResponse,
     ApiBody,
     ApiConsumes,
     ApiCookieAuth,
+    ApiCreatedResponse,
+    ApiForbiddenResponse,
+    ApiNotFoundResponse,
     ApiOkResponse,
     ApiOperation,
     ApiParam,
     ApiQuery,
-    ApiResponse,
     ApiTags,
+    ApiUnauthorizedResponse,
     getSchemaPath,
 } from "@nestjs/swagger";
-import {
-    AllowAnonymous,
-    OptionalAuth,
-    Roles,
-    type UserSession,
-} from "@thallesp/nestjs-better-auth";
+import { AllowAnonymous, Roles, type UserSession } from "@thallesp/nestjs-better-auth";
 import { EMPTY, fromEvent, map, merge, Observable } from "rxjs";
 
-import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
+import {
+    MenuDetailResponseDto,
+    MenuResponseDto,
+    MenuTranslationEventResponseDto,
+    RoomEventResponseDto,
+} from "@/common/swagger.js";
 import { Role } from "@/constants.js";
 
 import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
@@ -51,7 +55,7 @@ export class MenuController {
     constructor(private readonly menuService: MenuService) {}
 
     @Get()
-    @OptionalAuth()
+    @AllowAnonymous()
     @ApiOperation({ summary: "List menus" })
     @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
     @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
@@ -59,22 +63,18 @@ export class MenuController {
     public getAll(
         @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
         @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
-        @Session() session?: UserSession<App.AuthProviderValue>,
     ) {
-        return this.menuService.getAll(limit, offset, session?.user.id);
+        return this.menuService.getAll(limit, offset);
     }
 
     @Get(":id")
-    @OptionalAuth()
+    @AllowAnonymous()
     @ApiOperation({ summary: "Get a menu" })
     @ApiParam({ name: "id", format: "uuid" })
     @ApiOkResponse({ type: MenuDetailResponseDto })
-    @ApiResponse({ status: 404, description: "Menu not found" })
-    public async getById(
-        @Param("id", ParseUUIDPipe) id: string,
-        @Session() session?: UserSession<App.AuthProviderValue>,
-    ) {
-        const result = await this.menuService.getById(id, session?.user.id);
+    @ApiNotFoundResponse({ description: "Menu not found" })
+    public async getById(@Param("id", ParseUUIDPipe) id: string) {
+        const result = await this.menuService.getById(id);
 
         if (!result) {
             throw new NotFoundException();
@@ -96,7 +96,10 @@ export class MenuController {
             ],
         },
     })
-    @ApiOkResponse({ type: MenuResponseDto })
+    @ApiCreatedResponse({ type: MenuResponseDto, description: "Menu created successfully" })
+    @ApiBadRequestResponse({ description: "Invalid input data or image format" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
     @UseInterceptors(FileInterceptor("image"))
     public create(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -127,7 +130,10 @@ export class MenuController {
         },
     })
     @ApiOkResponse({ type: MenuResponseDto })
-    @ApiResponse({ status: 404, description: "Menu not found" })
+    @ApiBadRequestResponse({ description: "Invalid input data or image format" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
+    @ApiNotFoundResponse({ description: "Menu not found" })
     @UseInterceptors(FileInterceptor("image"))
     public async update(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -156,6 +162,9 @@ export class MenuController {
     @ApiOperation({ summary: "Delete a menu" })
     @ApiParam({ name: "id", format: "uuid" })
     @ApiOkResponse({ type: MenuResponseDto })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
+    @ApiNotFoundResponse({ description: "Menu not found" })
     public async delete(
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
@@ -167,7 +176,12 @@ export class MenuController {
     @Roles([Role.POIOwner])
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Stream menu translation progress" })
-    @ApiResponse({ status: 200, description: "Server-sent translation events" })
+    @ApiOkResponse({
+        type: MenuTranslationEventResponseDto,
+        description: "Server-sent translation events",
+    })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
+    @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })
     public translationProgress(@Session() session: UserSession<App.AuthProviderValue>) {
         const $active = fromEvent(this.menuService, `task:${session.user.id}:active`);
         const $progress = fromEvent(this.menuService, `task:${session.user.id}:progress`);
@@ -179,11 +193,12 @@ export class MenuController {
 
     @AllowAnonymous()
     @ApiOperation({ summary: "Join menu room" })
-    @ApiResponse({
-        status: 200,
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({
+        type: RoomEventResponseDto,
         description: "Server-sent menu room events",
-        schema: { type: "object", properties: { joinedCount: { type: "number" } } },
     })
+    @ApiNotFoundResponse({ description: "Menu not found" })
     @Sse(":id/room")
     public async room(@Param("id", ParseUUIDPipe) id: string, @SseSignal() signal: AbortSignal) {
         const session = await this.menuService.createRoomSession(id);
@@ -213,11 +228,12 @@ export class MenuController {
 
     @AllowAnonymous()
     @ApiOperation({ summary: "Get menu room joined count" })
-    @ApiResponse({
-        status: 200,
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({
+        type: RoomEventResponseDto,
         description: "Menu room joined count",
-        schema: { type: "object", properties: { joinedCount: { type: "number" } } },
     })
+    @ApiNotFoundResponse({ description: "Menu not found" })
     @Get(":id/room/joined")
     public async getRoomJoinedCount(@Param("id", ParseUUIDPipe) id: string) {
         return { joinedCount: await this.menuService.getRoomJoinedCount(id) };

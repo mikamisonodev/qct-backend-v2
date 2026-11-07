@@ -11,6 +11,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
+    ApiBadRequestResponse,
     ApiBody,
     ApiConsumes,
     ApiCookieAuth,
@@ -18,6 +19,7 @@ import {
     ApiOkResponse,
     ApiOperation,
     ApiTags,
+    ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
@@ -42,6 +44,8 @@ export class UserController {
         },
     })
     @ApiOkResponse({ type: AvatarResponseDto })
+    @ApiBadRequestResponse({ description: "Invalid file format or file size exceeds 5MB" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
     @UseInterceptors(FileInterceptor("avatar"))
     public async updateCurrentUserAvatar(
         @Session() session: UserSession<App.AuthProviderValue>,
@@ -64,7 +68,9 @@ export class UserController {
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiCookieAuth("better-auth.session_token")
     @ApiOperation({ summary: "Delete the current user's avatar" })
-    @ApiNoContentResponse()
+    @ApiNoContentResponse({ description: "Avatar deleted successfully" })
+    @ApiBadRequestResponse({ description: "User does not have an avatar to delete" })
+    @ApiUnauthorizedResponse({ description: "Unauthorized" })
     public async deleteCurrentUserAvatar(@Session() session: UserSession<App.AuthProviderValue>) {
         if (!session.user.image) {
             throw new BadRequestException("User does not have an avatar to delete.");
