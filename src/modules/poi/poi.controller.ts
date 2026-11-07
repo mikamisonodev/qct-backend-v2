@@ -32,7 +32,7 @@ import {
     getSchemaPath,
 } from "@nestjs/swagger";
 import { OptionalAuth, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
-import { fromEvent, merge } from "rxjs";
+import { fromEvent, map, merge } from "rxjs";
 
 import {
     PoiDetailResponseDto,
@@ -202,6 +202,6 @@ export class PoiController {
         const $completed = fromEvent(this.poiService, `task:${session.user.id}:completed`);
         const $failed = fromEvent(this.poiService, `task:${session.user.id}:failed`);
 
-        return merge($active, $progress, $completed, $failed);
+        return merge($active, $progress, $completed, $failed).pipe(map(event => ({ data: event })));
     }
 }

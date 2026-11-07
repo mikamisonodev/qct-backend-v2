@@ -37,7 +37,7 @@ import {
     Roles,
     type UserSession,
 } from "@thallesp/nestjs-better-auth";
-import { EMPTY, fromEvent, merge, Observable } from "rxjs";
+import { EMPTY, fromEvent, map, merge, Observable } from "rxjs";
 
 import { MenuDetailResponseDto, MenuResponseDto } from "@/common/swagger.js";
 import { Role } from "@/constants.js";
@@ -160,7 +160,7 @@ export class MenuController {
         @Session() session: UserSession<App.AuthProviderValue>,
         @Param("id", ParseUUIDPipe) id: string,
     ) {
-        return this.menuService.delete(session.user.id, id);
+        return this.menuService.delete(id, session.user.id);
     }
 
     @Sse("translation/event")
@@ -174,7 +174,7 @@ export class MenuController {
         const $completed = fromEvent(this.menuService, `task:${session.user.id}:completed`);
         const $failed = fromEvent(this.menuService, `task:${session.user.id}:failed`);
 
-        return merge($active, $progress, $completed, $failed);
+        return merge($active, $progress, $completed, $failed).pipe(map(event => ({ data: event })));
     }
 
     @AllowAnonymous()
