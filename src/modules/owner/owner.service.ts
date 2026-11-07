@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { EventEmitter } from "events";
 
 import { DatabaseProviderKey, SubmissionStatus } from "@/constants.js";
@@ -119,18 +119,34 @@ export class OwnerService extends EventEmitter {
         status: SubmissionStatus,
         adminNote?: string,
     ) {
-        return this.db.ownerRegistration.update({
-            where: { id },
-            data: { status, adminNote },
-            select: {
-                id: true,
-                status: true,
-                businessAddress: true,
-                businessName: true,
-                businessPhone: true,
-                adminNote: true,
-                createdAt: true,
-            },
+        return this.db.transaction(async tx => {
+            const registration = await tx.ownerRegistration.update({
+                where: { id },
+                data: { status, adminNote },
+                select: {
+                    id: true,
+                    status: true,
+                    businessAddress: true,
+                    businessName: true,
+                    businessPhone: true,
+                    userId: true,
+                    adminNote: true,
+                    createdAt: true,
+                },
+            });
+
+            if (!registration) {
+                throw new NotFoundException();
+            }
+
+            if (status === SubmissionStatus.Approved) {
+                await tx.user.update({
+                    where: { id: registration.userId },
+                    data: { role: "POIOwner" },
+                });
+            }
+
+            return registration;
         });
     }
 

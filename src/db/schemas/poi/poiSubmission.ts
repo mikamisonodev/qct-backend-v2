@@ -10,7 +10,9 @@ export const poiSubmission = pgTable(
     "poi_submission",
     {
         id: uuid("id").primaryKey().defaultRandom(),
-        poiId: uuid("poi_id").references(() => poi.id, { onDelete: "set null" }),
+        poiId: uuid("poi_id")
+            .notNull()
+            .references(() => poi.id, { onDelete: "cascade" }),
         ownerId: varchar("owner_id", { length: 64 })
             .notNull()
             .references(() => user.id, { onDelete: "cascade" }),

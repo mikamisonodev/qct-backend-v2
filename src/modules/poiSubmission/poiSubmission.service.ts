@@ -102,20 +102,39 @@ export class PoiSubmissionService {
     }
 
     public async changeSubmissionStatus(id: string, status: SubmissionStatus, adminNote?: string) {
-        const submission = await this.db.poiSubmission.update({
-            where: { id },
-            data: {
-                status,
-                adminNote,
-            },
-            select: {
-                ownerId: true,
-            },
-        });
+        const submission = await this.db.transaction(async tx => {
+            const sub = await tx.poiSubmission.update({
+                where: { id },
+                data: {
+                    status,
+                    adminNote,
+                },
+                select: {
+                    ownerId: true,
+                    poiId: true,
+                },
+            });
 
-        if (!submission) {
-            throw new NotFoundException();
-        }
+            if (!sub) {
+                throw new NotFoundException();
+            }
+
+            if (status === SubmissionStatus.Approved) {
+                await tx.poi.update({
+                    where: { id: sub.poiId },
+                    data: { isActive: true },
+                    select: { isActive: true },
+                });
+            } else {
+                await tx.poi.update({
+                    where: { id: sub.poiId },
+                    data: { activationRequest: false },
+                    select: { activationRequest: true },
+                });
+            }
+
+            return sub;
+        });
 
         return this.ownerService.sendNotification(
             submission.ownerId,
