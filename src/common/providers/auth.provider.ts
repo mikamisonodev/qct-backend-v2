@@ -40,7 +40,8 @@ export const AuthProvider = {
             },
             advanced: {
                 crossSubDomainCookies: {
-                    enabled: true,
+                    enabled: configService.get("isProduction"),
+                    domain: ".misonomika.dev",
                 },
             },
         });
