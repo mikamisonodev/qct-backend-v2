@@ -9,6 +9,7 @@ import {
     NotFoundException,
     Param,
     ParseFilePipeBuilder,
+    ParseFloatPipe,
     ParseIntPipe,
     ParseUUIDPipe,
     Patch,
@@ -35,7 +36,13 @@ import {
     ApiUnauthorizedResponse,
     getSchemaPath,
 } from "@nestjs/swagger";
-import { OptionalAuth, Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import {
+    AllowAnonymous,
+    OptionalAuth,
+    Roles,
+    Session,
+    type UserSession,
+} from "@thallesp/nestjs-better-auth";
 import { fromEvent, map, merge } from "rxjs";
 
 import {
@@ -83,6 +90,49 @@ export class PoiController {
         }
 
         return this.poiService.getAll(limit, offset);
+    }
+
+    @Get("nearby")
+    @AllowAnonymous()
+    @ApiOperation({
+        summary: "Get nearby points of interest",
+        description:
+            "Get active points of interest within a given radius (in meters) from the specified latitude and longitude.",
+    })
+    @ApiQuery({
+        name: "lat",
+        required: true,
+        type: Number,
+        example: 10.76,
+        description: "Latitude",
+    })
+    @ApiQuery({
+        name: "lng",
+        required: true,
+        type: Number,
+        example: 106.7,
+        description: "Longitude",
+    })
+    @ApiQuery({
+        name: "radius",
+        required: true,
+        type: Number,
+        example: 1000,
+        minimum: 0,
+        description: "Search radius in meters",
+    })
+    @ApiQuery({ name: "limit", required: false, type: Number, example: 10, minimum: 1 })
+    @ApiQuery({ name: "offset", required: false, type: Number, example: 0, minimum: 0 })
+    @ApiOkResponse({ type: [PoiResponseDto] })
+    @ApiBadRequestResponse({ description: "Invalid query parameters" })
+    public async getNearby(
+        @Query("lat", ParseFloatPipe) lat: number,
+        @Query("lng", ParseFloatPipe) lng: number,
+        @Query("radius", ParseFloatPipe) radius: number,
+        @Query("limit", new DefaultValuePipe(10), ParseIntPipe) limit: number,
+        @Query("offset", new DefaultValuePipe(0), ParseIntPipe) offset: number,
+    ) {
+        return this.poiService.getNearby(lat, lng, radius, limit, offset);
     }
 
     @Get(":id")

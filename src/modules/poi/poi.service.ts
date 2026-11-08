@@ -2,11 +2,12 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
 import crypto from "crypto";
+import { and, eq, sql } from "drizzle-orm";
 import { EventEmitter } from "events";
 
 import { AssetsService } from "@/common/index.js";
 import { DatabaseProviderKey, Status } from "@/constants.js";
-import { LanguageEnum } from "@/db/schemas/index.js";
+import { LanguageEnum, poi as poiTable } from "@/db/schemas/index.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 
@@ -51,6 +52,35 @@ export class PoiService extends EventEmitter {
                 audioStatus: !!ownerId,
                 createdAt: !!ownerId,
                 updatedAt: !!ownerId,
+                images: true,
+                menu: {
+                    select: {
+                        id: true,
+                        name: true,
+                        address: true,
+                        visitCount: true,
+                    },
+                },
+                visitCount: true,
+                location: true,
+                audioPriority: true,
+                geofenceRadius: true,
+            },
+        });
+    }
+
+    public async getNearby(lat: number, lng: number, radius: number, take: number, skip: number) {
+        return this.db.poi.findMany({
+            where: and(
+                eq(poiTable.isActive, true),
+                sql`ST_DWithin(${poiTable.location}::geography, ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography, ${radius})`,
+            ),
+            take,
+            skip,
+            select: {
+                id: true,
+                name: true,
+                description: true,
                 images: true,
                 menu: {
                     select: {

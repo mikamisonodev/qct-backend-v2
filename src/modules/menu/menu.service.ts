@@ -12,7 +12,7 @@ import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 @Injectable()
 export class MenuService extends EventEmitter {
     private readonly logger = new Logger(MenuService.name);
-    private readonly rooms = new Map<string, Set<string>>();
+    public readonly rooms = new Map<string, Set<string>>();
 
     constructor(
         @Inject(DatabaseProviderKey) private readonly db: App.Database,

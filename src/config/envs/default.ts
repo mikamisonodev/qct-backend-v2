@@ -5,7 +5,7 @@ export const config = {
         url: `postgresql://${process.env.POSTGRES_USER}:${process.env.POSTGRES_PASSWORD}@${process.env.POSTGRES_HOST}:5432/${process.env.POSTGRES_DB}`,
     },
     redis: {
-        url: `redis://${process.env.REDIS_HOST}:6379`,
+        url: `redis://${process.env.REDIS_HOST}:6380`,
     },
     rustfs: {
         url: `http://${process.env.RUSTFS_HOST}:9000`,

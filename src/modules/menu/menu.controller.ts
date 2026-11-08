@@ -226,6 +226,24 @@ export class MenuController {
         });
     }
 
+    @Sse(":id/room/count")
+    @ApiOperation({ summary: "Stream menu room joined count" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({
+        type: RoomEventResponseDto,
+        description: "Server-sent menu room joined count events",
+    })
+    @ApiNotFoundResponse({ description: "Menu not found" })
+    public async roomJoinedCount(@Param("id", ParseUUIDPipe) id: string) {
+        if (!this.menuService.rooms.has(id)) {
+            throw new NotFoundException();
+        }
+
+        return fromEvent(this.menuService, `menu-room:${id}`).pipe(
+            map(count => ({ data: { joinedCount: count } })),
+        );
+    }
+
     @AllowAnonymous()
     @ApiOperation({ summary: "Get menu room joined count" })
     @ApiParam({ name: "id", format: "uuid" })
