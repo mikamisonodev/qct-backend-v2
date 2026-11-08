@@ -38,6 +38,11 @@ export const AuthProvider = {
                     void emailService.sendResetPasswordEmail(user.email, url);
                 },
             },
+            advanced: {
+                crossSubDomainCookies: {
+                    enabled: true,
+                },
+            },
         });
 
         try {
