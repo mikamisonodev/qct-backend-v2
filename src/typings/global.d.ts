@@ -44,6 +44,7 @@ declare global {
 
             // Redis
             readonly REDIS_HOST: string;
+            readonly REDIS_PORT: string;
 
             // RustFS
             readonly RUSTFS_HOSST: string;

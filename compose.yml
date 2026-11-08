@@ -20,6 +20,7 @@ services:
             POSTGRES_DB: ${POSTGRES_DB}
             POSTGRES_HOST: database
             REDIS_HOST: cache
+            REDIS_PORT: 6379
             RUSTFS_HOST: assets-storage
             RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
             RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
