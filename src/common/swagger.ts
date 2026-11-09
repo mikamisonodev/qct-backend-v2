@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
-import { Language, Status, SubmissionStatus } from "@/constants.js";
+import { AnalyticsPeriod, Language, Status, SubmissionStatus } from "@/constants.js";
 
 export class HealthResponseDto {
     @ApiProperty({ example: "ok" })
@@ -291,4 +291,66 @@ export class PoiTranslationEventResponseDto extends TranslationEventBaseResponse
 export class RoomEventResponseDto {
     @ApiProperty({ example: 1 })
     joinedCount: number;
+}
+
+export class AnalyticsBucketDto {
+    @ApiProperty({
+        example: 0,
+        description: "Bucket index (0-23 for day, 1-31 for month, 1-12 for year)",
+    })
+    time: number;
+
+    @ApiProperty({ example: "00:00", description: "Formatted time label" })
+    label: string;
+
+    @ApiProperty({ example: 5 })
+    count: number;
+}
+
+export class AnalyticsResponseDto {
+    @ApiProperty({ format: "uuid" })
+    id: string;
+
+    @ApiProperty({ enum: AnalyticsPeriod, example: AnalyticsPeriod.Day })
+    period: AnalyticsPeriod;
+
+    @ApiProperty({ example: 2026 })
+    year: number;
+
+    @ApiPropertyOptional({ example: 11 })
+    month?: number;
+
+    @ApiPropertyOptional({ example: 9 })
+    day?: number;
+
+    @ApiProperty({ example: 42, description: "Total count in the filtered period" })
+    totalCount: number;
+
+    @ApiProperty({ example: 120, description: "All-time total count" })
+    allTimeCount: number;
+
+    @ApiProperty({ type: [AnalyticsBucketDto] })
+    data: AnalyticsBucketDto[];
+}
+
+export class PoiLanguageAnalyticsDto {
+    @ApiProperty({ enum: Language, example: Language.Vietnamese })
+    language: Language;
+
+    @ApiProperty({ example: 15, description: "Total listens for this language in the period" })
+    totalCount: number;
+
+    @ApiProperty({ example: 50, description: "All-time listens for this language" })
+    allTimeCount: number;
+
+    @ApiProperty({ type: [AnalyticsBucketDto] })
+    data: AnalyticsBucketDto[];
+}
+
+export class PoiListenAnalyticsResponseDto extends AnalyticsResponseDto {
+    @ApiPropertyOptional({ enum: Language, example: Language.Vietnamese })
+    language?: Language;
+
+    @ApiProperty({ type: [PoiLanguageAnalyticsDto] })
+    localizations: PoiLanguageAnalyticsDto[];
 }

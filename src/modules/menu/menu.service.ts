@@ -35,16 +35,33 @@ export class MenuService extends EventEmitter {
         return room ? room.size : 0;
     }
 
-    public async createRoomSession(menuId: string) {
-        const menu = await this.db.poiMenu.update({
-            where: { id: menuId },
-            data: { visitCount: { increment: 1 } },
-            select: { name: true },
-        });
+    public async recordVisit(menuId: string) {
+        const recordedAt = new Date();
+        recordedAt.setMinutes(0, 0, 0);
 
-        if (!menu) {
-            throw new NotFoundException();
-        }
+        return this.db.transaction(async tx => {
+            const menu = await tx.poiMenu.update({
+                where: { id: menuId },
+                data: { visitCount: { increment: 1 } },
+                select: { visitCount: true },
+            });
+
+            if (!menu) {
+                throw new NotFoundException("Menu not found");
+            }
+
+            await tx.poiMenuVisit.upsert({
+                where: { menuId, recordedAt },
+                create: { menuId, recordedAt, count: 1 },
+                update: { count: { increment: 1 } },
+            });
+
+            return { count: menu.visitCount };
+        });
+    }
+
+    public async createRoomSession(menuId: string) {
+        await this.recordVisit(menuId);
 
         const sessionId = randomUUID();
         const room = this.rooms.get(menuId) ?? new Set<string>();
@@ -52,14 +69,10 @@ export class MenuService extends EventEmitter {
         this.rooms.set(menuId, room);
         room.add(sessionId);
 
-        this.logger.log(`${sessionId} joined menu ${menu.name} (${menuId}) room.`);
-
         return {
             joinedCount: room.size,
             close: () => {
                 room.delete(sessionId);
-
-                this.logger.log(`${sessionId} left menu ${menu.name} (${menuId}) room.`);
 
                 if (room.size !== 0) {
                     this.emit(`menu-room:${menuId}`, room.size);

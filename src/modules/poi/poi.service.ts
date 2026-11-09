@@ -6,7 +6,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { EventEmitter } from "events";
 
 import { AssetsService } from "@/common/index.js";
-import { DatabaseProviderKey, Status } from "@/constants.js";
+import { DatabaseProviderKey, Language, Status } from "@/constants.js";
 import { LanguageEnum, poi as poiTable } from "@/db/schemas/index.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
@@ -177,6 +177,64 @@ export class PoiService extends EventEmitter {
                 data: { ownerId, poiId: poi.id },
                 select: { id: true },
             });
+        });
+    }
+
+    public async recordVisit(id: string) {
+        const recordedAt = new Date();
+        recordedAt.setMinutes(0, 0, 0);
+
+        return this.db.transaction(async tx => {
+            const poi = await tx.poi.update({
+                where: { id, isActive: true },
+                data: { visitCount: { increment: 1 } },
+                select: { visitCount: true },
+            });
+
+            if (!poi) {
+                throw new NotFoundException("POI not found");
+            }
+
+            await tx.poiVisit.upsert({
+                where: { poiId: id, recordedAt },
+                create: { poiId: id, recordedAt, count: 1 },
+                update: { count: { increment: 1 } },
+            });
+
+            return { count: poi.visitCount };
+        });
+    }
+
+    public async recordListen(id: string, language: Language) {
+        const recordedAt = new Date();
+        recordedAt.setMinutes(0, 0, 0);
+
+        return this.db.transaction(async tx => {
+            const poiExists = await tx.poi.exists({
+                where: { id, isActive: true },
+            });
+
+            if (!poiExists) {
+                throw new NotFoundException("POI not found");
+            }
+
+            const localization = await tx.poiLocalization.update({
+                where: { poiId: id, language },
+                data: { listenCount: { increment: 1 } },
+                select: { listenCount: true },
+            });
+
+            if (!localization) {
+                throw new NotFoundException("POI localization not found");
+            }
+
+            await tx.poiLocalizationListen.upsert({
+                where: { poiId: id, language, recordedAt },
+                create: { poiId: id, language, recordedAt, count: 1 },
+                update: { count: { increment: 1 } },
+            });
+
+            return { count: localization.listenCount };
         });
     }
 

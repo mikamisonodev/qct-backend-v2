@@ -34,3 +34,9 @@ export enum SubmissionAction {
     Activation = "activation",
     Update = "update",
 }
+
+export enum AnalyticsPeriod {
+    Day = "day",
+    Month = "month",
+    Year = "year",
+}

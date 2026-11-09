@@ -8,6 +8,7 @@ import {
     HttpStatus,
     NotFoundException,
     Param,
+    ParseEnumPipe,
     ParseFilePipeBuilder,
     ParseFloatPipe,
     ParseIntPipe,
@@ -46,12 +47,13 @@ import {
 import { fromEvent, map, merge } from "rxjs";
 
 import {
+    CountResponseDto,
     IdResponseDto,
     PoiDetailResponseDto,
     PoiResponseDto,
     PoiTranslationEventResponseDto,
 } from "@/common/swagger.js";
-import { Role } from "@/constants.js";
+import { Language, Role } from "@/constants.js";
 
 import { CreatePoiDto, UpdatePoiDto } from "./dto/index.js";
 import { PoiService } from "./poi.service.js";
@@ -228,6 +230,39 @@ export class PoiController {
         @Param("id", ParseUUIDPipe) id: string,
     ) {
         return this.poiService.activationRequest(session.user.id, id);
+    }
+
+    @Post(":id/visit")
+    @AllowAnonymous()
+    @ApiOperation({ summary: "Record a POI visit" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiOkResponse({ type: CountResponseDto, description: "Updated POI visit count" })
+    @ApiNotFoundResponse({ description: "POI not found" })
+    @HttpCode(HttpStatus.OK)
+    public async recordVisit(@Param("id", ParseUUIDPipe) id: string) {
+        return this.poiService.recordVisit(id);
+    }
+
+    @Post(":id/listen")
+    @AllowAnonymous()
+    @ApiOperation({ summary: "Record a POI localization audio listen" })
+    @ApiParam({ name: "id", format: "uuid" })
+    @ApiQuery({
+        name: "language",
+        enum: Language,
+        required: true,
+        example: Language.Vietnamese,
+        description: "Language of the localization audio listened to",
+    })
+    @ApiOkResponse({ type: CountResponseDto, description: "Updated localization listen count" })
+    @ApiBadRequestResponse({ description: "Invalid language parameter" })
+    @ApiNotFoundResponse({ description: "POI or localization not found" })
+    @HttpCode(HttpStatus.OK)
+    public async recordListen(
+        @Param("id", ParseUUIDPipe) id: string,
+        @Query("language", new ParseEnumPipe(Language)) language: Language,
+    ) {
+        return this.poiService.recordListen(id, language);
     }
 
     @Patch(":id")

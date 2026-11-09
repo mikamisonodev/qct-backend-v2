@@ -10,6 +10,7 @@ import { AppController } from "@/app.controller.js";
 import { CommonModule, ExceptionsFilter } from "@/common/index.js";
 import { configuration, loggerOptions } from "@/config/index.js";
 import { AuthProviderKey, CacheProviderKey } from "@/constants.js";
+import { AnalyticsModule } from "@/modules/analytics/analytics.module.js";
 import { MenuModule } from "@/modules/menu/menu.module.js";
 import { OwnerModule } from "@/modules/owner/owner.module.js";
 import { PoiModule } from "@/modules/poi/poi.module.js";
@@ -38,6 +39,7 @@ import { UserModule } from "@/modules/user/user.module.js";
         MenuModule,
         OwnerModule,
         PoiSubmissionModule,
+        AnalyticsModule,
     ],
     controllers: [AppController],
     providers: [
