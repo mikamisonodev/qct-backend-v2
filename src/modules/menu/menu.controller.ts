@@ -219,9 +219,10 @@ export class MenuController {
             this.menuService.emit(`menu-room:${id}`, session.joinedCount);
 
             return () => {
+                session.close();
+
                 this.menuService.off(`menu-room:${id}`, onData);
                 signal.removeEventListener("abort", onAbort);
-                session.close();
             };
         });
     }
