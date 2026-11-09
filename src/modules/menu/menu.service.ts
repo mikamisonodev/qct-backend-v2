@@ -64,19 +64,23 @@ export class MenuService extends EventEmitter {
         await this.recordVisit(menuId);
 
         const sessionId = randomUUID();
-        const room = this.rooms.get(menuId) ?? new Set<string>();
+        let room = this.rooms.get(menuId);
 
-        this.rooms.set(menuId, room);
+        if (!room) {
+            room = new Set<string>();
+            this.rooms.set(menuId, room);
+        }
+
         room.add(sessionId);
+        this.emit(`menu-room:${menuId}`, room.size);
 
         return {
             joinedCount: room.size,
             close: () => {
                 room.delete(sessionId);
+                this.emit(`menu-room:${menuId}`, room.size);
 
-                if (room.size !== 0) {
-                    this.emit(`menu-room:${menuId}`, room.size);
-                } else {
+                if (room.size === 0) {
                     this.rooms.delete(menuId);
                 }
             },
