@@ -235,10 +235,6 @@ export class MenuController {
     })
     @ApiNotFoundResponse({ description: "Menu not found" })
     public async roomJoinedCount(@Param("id", ParseUUIDPipe) id: string) {
-        if (!this.menuService.rooms.has(id)) {
-            throw new NotFoundException();
-        }
-
         return fromEvent(this.menuService, `menu-room:${id}`).pipe(
             map(count => ({ data: { joinedCount: count } })),
         );
