@@ -24,7 +24,7 @@ export class MenuService extends EventEmitter {
         this.setMaxListeners(0);
     }
 
-    public async getRoomJoinedCount(menuId: string) {
+    public getRoomJoinedCount(menuId: string) {
         const room = this.rooms.get(menuId);
         return room ? room.size : 0;
     }
