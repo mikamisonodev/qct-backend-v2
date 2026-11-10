@@ -205,22 +205,49 @@ export class MenuController {
 
         if (signal.aborted) {
             session.close();
-
             return EMPTY;
         }
 
-        return new Observable(subscriber => {
-            const onData = (count: number) => subscriber.next({ data: { joinedCount: count } });
-            const onAbort = () => subscriber.complete();
+        const eventName = `menu-room:${id}`;
 
-            this.menuService.on(`menu-room:${id}`, onData);
-            signal.addEventListener("abort", onAbort, { once: true });
+        return new Observable(subscriber => {
+            const onData = (count: number) => {
+                subscriber.next({
+                    data: { joinedCount: count },
+                });
+            };
+
+            const onAbort = () => {
+                subscriber.complete();
+            };
+
+            // Đăng ký listener trước khi gửi snapshot.
+            this.menuService.on(eventName, onData);
+
+            signal.addEventListener("abort", onAbort, {
+                once: true,
+            });
+
+            // Kiểm tra lại để tránh bỏ lỡ abort event.
+            if (signal.aborted) {
+                subscriber.complete();
+            } else {
+                // Gửi số lượng thành viên hiện tại.
+                subscriber.next({
+                    data: {
+                        joinedCount: this.menuService.getRoomJoinedCount(id),
+                    },
+                });
+            }
 
             return () => {
-                session.close();
+                // Gỡ listener trước khi close để không nhận
+                // event do chính session này tạo ra.
+                this.menuService.off(eventName, onData);
 
-                this.menuService.off(`menu-room:${id}`, onData);
                 signal.removeEventListener("abort", onAbort);
+
+                session.close();
             };
         });
     }
@@ -249,6 +276,6 @@ export class MenuController {
     @ApiNotFoundResponse({ description: "Menu not found" })
     @Get(":id/room/joined")
     public async getRoomJoinedCount(@Param("id", ParseUUIDPipe) id: string) {
-        return { joinedCount: await this.menuService.getRoomJoinedCount(id) };
+        return { joinedCount: this.menuService.getRoomJoinedCount(id) };
     }
 }

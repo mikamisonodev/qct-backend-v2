@@ -1,5 +1,5 @@
 import { InjectQueue } from "@nestjs/bullmq";
-import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { createHash, randomUUID } from "crypto";
 import { EventEmitter } from "events";
@@ -11,7 +11,6 @@ import { CreateMenuDto, UpdateMenuDto } from "./dto/index.js";
 
 @Injectable()
 export class MenuService extends EventEmitter {
-    private readonly logger = new Logger(MenuService.name);
     public readonly rooms = new Map<string, Set<string>>();
 
     constructor(
@@ -20,17 +19,12 @@ export class MenuService extends EventEmitter {
         private readonly assetsService: AssetsService,
     ) {
         super({ captureRejections: true });
+
+        // Set the maximum number of listeners to 0 (unlimited) to avoid memory leak warnings
+        this.setMaxListeners(0);
     }
 
     public async getRoomJoinedCount(menuId: string) {
-        const menu = await this.db.poiMenu.exists({
-            where: { id: menuId },
-        });
-
-        if (!menu) {
-            throw new NotFoundException();
-        }
-
         const room = this.rooms.get(menuId);
         return room ? room.size : 0;
     }
@@ -64,6 +58,7 @@ export class MenuService extends EventEmitter {
         await this.recordVisit(menuId);
 
         const sessionId = randomUUID();
+
         let room = this.rooms.get(menuId);
 
         if (!room) {
@@ -71,18 +66,28 @@ export class MenuService extends EventEmitter {
             this.rooms.set(menuId, room);
         }
 
-        room.add(sessionId);
-        this.emit(`menu-room:${menuId}`, room.size);
+        const activeRoom = room;
+
+        activeRoom.add(sessionId);
+
+        this.emit(`menu-room:${menuId}`, activeRoom.size);
+
+        let closed = false;
 
         return {
-            joinedCount: room.size,
             close: () => {
-                room.delete(sessionId);
-                this.emit(`menu-room:${menuId}`, room.size);
+                if (closed) return;
 
-                if (room.size === 0) {
+                closed = true;
+
+                activeRoom.delete(sessionId);
+
+                // Chỉ xóa nếu Map vẫn đang tham chiếu đến room này.
+                if (this.rooms.get(menuId) === activeRoom && activeRoom.size === 0) {
                     this.rooms.delete(menuId);
                 }
+
+                this.emit(`menu-room:${menuId}`, this.getRoomJoinedCount(menuId));
             },
         };
     }
