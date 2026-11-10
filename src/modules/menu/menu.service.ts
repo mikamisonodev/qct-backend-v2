@@ -33,25 +33,29 @@ export class MenuService extends EventEmitter {
         const recordedAt = new Date();
         recordedAt.setMinutes(0, 0, 0);
 
-        return this.db.transaction(async tx => {
+        const menuResult = await this.db.transaction(async tx => {
             const menu = await tx.poiMenu.update({
                 where: { id: menuId },
                 data: { visitCount: { increment: 1 } },
                 select: { visitCount: true },
             });
 
-            if (!menu) {
-                throw new NotFoundException("Menu not found");
+            if (menu) {
+                await tx.poiMenuVisit.upsert({
+                    where: { menuId, recordedAt },
+                    create: { menuId, recordedAt, count: 1 },
+                    update: { count: { increment: 1 } },
+                });
             }
 
-            await tx.poiMenuVisit.upsert({
-                where: { menuId, recordedAt },
-                create: { menuId, recordedAt, count: 1 },
-                update: { count: { increment: 1 } },
-            });
-
-            return { count: menu.visitCount };
+            return menu;
         });
+
+        if (!menuResult) {
+            throw new NotFoundException();
+        }
+
+        return { count: menuResult.visitCount };
     }
 
     public async createRoomSession(menuId: string) {
