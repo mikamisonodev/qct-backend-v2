@@ -142,7 +142,7 @@ export class OwnerService extends EventEmitter {
             if (status === SubmissionStatus.Approved) {
                 await tx.user.update({
                     where: { id: registration.userId },
-                    data: { role: "POIOwner" },
+                    data: { role: "poiOwner" },
                 });
             }
 
