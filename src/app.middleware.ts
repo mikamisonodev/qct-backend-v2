@@ -57,51 +57,45 @@ const middleware = (app: NestExpressApplication) => {
         .addTag("Submissions")
         .build();
 
-    const document = SwaggerModule.createDocument(app, config, {
-        deepScanRoutes: true,
-        extraModels: [
-            HealthResponseDto,
-            PoiResponseDto,
-            PoiDetailResponseDto,
-            PoiSummaryResponseDto,
-            PoiBriefResponseDto,
-            PoiLocationDto,
-            PoiLocalizationResponseDto,
-            CreatePoiDto,
-            UpdatePoiDto,
-            IdResponseDto,
-            PoiTranslationEventResponseDto,
-            MenuResponseDto,
-            MenuDetailResponseDto,
-            MenuSummaryResponseDto,
-            MenuLocalizationResponseDto,
-            CreateMenuDto,
-            UpdateMenuDto,
-            MenuTranslationEventResponseDto,
-            RoomEventResponseDto,
-            RegistrationResponseDto,
-            AdminRegistrationResponseDto,
-            OwnerSummaryResponseDto,
-            RegistrationDto,
-            AdminNoteDto,
-            NotificationResponseDto,
-            SubmissionResponseDto,
-            AdminSubmissionResponseDto,
-            CountResponseDto,
-            AvatarResponseDto,
-        ],
-    });
-
-    SwaggerModule.setup("/swagger", app, document, {
-        swaggerOptions: { persistAuthorization: true },
-    });
-
     app.use(
         "/_swagger",
         apiReference({
-            content: document,
             theme: "elysiajs",
             darkMode: true,
+            content: SwaggerModule.createDocument(app, config, {
+                deepScanRoutes: true,
+                extraModels: [
+                    HealthResponseDto,
+                    PoiResponseDto,
+                    PoiDetailResponseDto,
+                    PoiSummaryResponseDto,
+                    PoiBriefResponseDto,
+                    PoiLocationDto,
+                    PoiLocalizationResponseDto,
+                    CreatePoiDto,
+                    UpdatePoiDto,
+                    IdResponseDto,
+                    PoiTranslationEventResponseDto,
+                    MenuResponseDto,
+                    MenuDetailResponseDto,
+                    MenuSummaryResponseDto,
+                    MenuLocalizationResponseDto,
+                    CreateMenuDto,
+                    UpdateMenuDto,
+                    MenuTranslationEventResponseDto,
+                    RoomEventResponseDto,
+                    RegistrationResponseDto,
+                    AdminRegistrationResponseDto,
+                    OwnerSummaryResponseDto,
+                    RegistrationDto,
+                    AdminNoteDto,
+                    NotificationResponseDto,
+                    SubmissionResponseDto,
+                    AdminSubmissionResponseDto,
+                    CountResponseDto,
+                    AvatarResponseDto,
+                ],
+            }),
         }),
     );
 

@@ -16,4 +16,12 @@ export class AppController {
     public healthCheck() {
         return { status: "ok", uptime: Date.now() - this.startupTimestamp };
     }
+
+    @AllowAnonymous()
+    @Get()
+    @ApiOperation({ summary: "Welcome to the API" })
+    @ApiOkResponse({ description: "Welcome message" })
+    public welcome() {
+        return { message: "Hello World!" };
+    }
 }
