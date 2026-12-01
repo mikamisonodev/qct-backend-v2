@@ -21,6 +21,8 @@ type ProgressType = {
     doneTranslationLanguage: string;
 };
 
+type LanguageCode = (typeof LanguageEnum.enumValues)[number];
+
 @Processor("poi-translation", { concurrency: 10 })
 export class PoiProcessor extends WorkerHost {
     private readonly supportedLanguage = LanguageEnum.enumValues;
@@ -47,6 +49,42 @@ export class PoiProcessor extends WorkerHost {
         return translated.text;
     }
 
+    private sleep(ms: number): Promise<void> {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Edge TTS hay trả về 429 khi bị gọi dồn dập, nên thử lại với thời gian chờ tăng dần.
+    private async synthesize(text: string, language: LanguageCode): Promise<Buffer> {
+        const maxAttempts = 5;
+
+        for (let attempt = 1; ; attempt++) {
+            try {
+                const tts = new EdgeTTS({
+                    voice: this.voices[language],
+                    saveSubtitles: false,
+                    lang: language,
+                });
+
+                const chunks: Buffer[] = [];
+                for await (const chunk of tts.streamAudio(text)) {
+                    if (Buffer.isBuffer(chunk)) {
+                        chunks.push(chunk);
+                    }
+                }
+
+                return Buffer.concat(chunks);
+            } catch (error) {
+                if (attempt >= maxAttempts) throw error;
+
+                Logger.warn(
+                    `TTS ${language} failed (attempt ${attempt}/${maxAttempts}), retrying...`,
+                );
+
+                await this.sleep(attempt * 5000);
+            }
+        }
+    }
+
     public async process(job: Job<DataType, void, string, ProgressType>) {
         let currentProgress = 0;
 
@@ -54,23 +92,10 @@ export class PoiProcessor extends WorkerHost {
             try {
                 const translatedText = await this.translateText(job.data.description, language);
 
-                const tts = new EdgeTTS({
-                    voice: this.voices[language],
-                    saveSubtitles: false,
-                    lang: language,
-                });
-
-                const chunks = [];
-                const buffer = tts.streamAudio(translatedText);
-
-                for await (const chunk of buffer) {
-                    if (Buffer.isBuffer(chunk)) {
-                        chunks.push(chunk);
-                    }
-                }
+                const audio = await this.synthesize(translatedText, language);
 
                 const audioPath = `poi/${job.data.poiId}/${language}.mp3`;
-                await this.assetsService.upload(Buffer.concat(chunks), "audio/mpeg", audioPath);
+                await this.assetsService.upload(audio, "audio/mpeg", audioPath);
 
                 await this.db.poiLocalization.upsert({
                     where: { poiId: job.data.poiId, language },
