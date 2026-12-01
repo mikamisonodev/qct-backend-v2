@@ -24,6 +24,7 @@ import { FilesInterceptor } from "@nestjs/platform-express";
 import {
     ApiBadRequestResponse,
     ApiBody,
+    ApiConflictResponse,
     ApiConsumes,
     ApiCookieAuth,
     ApiCreatedResponse,
@@ -197,6 +198,7 @@ export class PoiController {
         type: PoiResponseDto,
         description: "Point of interest created successfully",
     })
+    @ApiConflictResponse({ description: "A POI already exists within 20 meters of this location" })
     @ApiBadRequestResponse({ description: "Invalid input data or image format" })
     @ApiUnauthorizedResponse({ description: "Unauthorized" })
     @ApiForbiddenResponse({ description: "Forbidden - requires POIOwner role" })

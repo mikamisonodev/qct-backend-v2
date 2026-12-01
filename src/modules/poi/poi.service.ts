@@ -1,5 +1,5 @@
 import { InjectQueue } from "@nestjs/bullmq";
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
 import crypto from "crypto";
 import { and, eq, sql } from "drizzle-orm";
@@ -137,6 +137,14 @@ export class PoiService extends EventEmitter {
     }
 
     public async create(ownerId: string, data: CreatePoiDto, images: Express.Multer.File[]) {
+        const nearbyPoiExists = await this.db.poi.exists({
+            where: sql`ST_DWithin(${poiTable.location}::geography, ST_SetSRID(ST_MakePoint(${data.longitude}, ${data.latitude}), 4326)::geography, 20)`,
+        });
+
+        if (nearbyPoiExists) {
+            throw new ConflictException("A POI already exists within 20 meters of this location");
+        }
+
         const imageHashes = await this.uploadImages(images);
 
         const poi = await this.db.poi.create({
